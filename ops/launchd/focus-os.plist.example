@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>local.focus-os</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/path/to/focus-os/backend/.venv/bin/uvicorn</string>
+        <string>focus_os.app:app</string>
+        <string>--host</string>
+        <string>127.0.0.1</string>
+        <string>--port</string>
+        <string>7892</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/path/to/focus-os/backend</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>HOME</key>
+        <string>/Users/YOUR_USER</string>
+        <key>FOCUS_HOST</key>
+        <string>127.0.0.1</string>
+        <key>FOCUS_PORT</key>
+        <string>7892</string>
+        <key>FOCUS_DB_PATH</key>
+        <string>/path/to/focus-os/data/focus_os.db</string>
+        <key>FOCUS_VAULT_PATH</key>
+        <string>/Users/YOUR_USER/Vault</string>
+        <key>FOCUS_STATIC_DIR</key>
+        <string>/path/to/focus-os/frontend/build/web</string>
+    </dict>
+    <key>KeepAlive</key>
+    <true/>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/tmp/focus-os.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/focus-os.log</string>
+</dict>
+</plist>

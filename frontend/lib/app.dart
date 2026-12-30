@@ -1,0 +1,178 @@
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'data/repositories/focus_repository.dart';
+import 'data/services/api_client.dart';
+import 'data/services/speech_service.dart';
+import 'ui/core/app_shell.dart';
+import 'ui/core/theme.dart';
+import 'ui/features/approvals/view_models/approvals_view_model.dart';
+import 'ui/features/approvals/views/approvals_screen.dart';
+import 'ui/features/brain_dump/view_models/brain_dump_view_model.dart';
+import 'ui/features/brain_dump/views/brain_dump_screen.dart';
+import 'ui/features/today/view_models/today_view_model.dart';
+import 'ui/features/today/views/today_screen.dart';
+import 'ui/features/vault/view_models/vault_view_model.dart';
+import 'ui/features/vault/views/vault_screen.dart';
+
+class FocusOsApp extends StatefulWidget {
+  const FocusOsApp({
+    super.key,
+    this.repository,
+    this.speechService,
+    this.initialLocation = '/today',
+    this.initialThemeMode = ThemeMode.dark,
+  });
+
+  final FocusRepository? repository;
+  final SpeechService? speechService;
+  final String initialLocation;
+  final ThemeMode initialThemeMode;
+
+  @override
+  State<FocusOsApp> createState() => _FocusOsAppState();
+}
+
+class _FocusOsAppState extends State<FocusOsApp> {
+  ApiClient? _ownedApiClient;
+  late final FocusRepository _repository;
+  late final SpeechService _speechService;
+  late final TodayViewModel _todayViewModel;
+  late final BrainDumpViewModel _brainDumpViewModel;
+  late final VaultViewModel _vaultViewModel;
+  late final ApprovalsViewModel _approvalsViewModel;
+  late final GoRouter _router;
+
+  late ThemeMode _themeMode;
+  final ValueNotifier<int> _pendingApprovalsCount = ValueNotifier<int>(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _themeMode = widget.initialThemeMode;
+
+    if (widget.repository != null) {
+      _repository = widget.repository!;
+    } else {
+      _ownedApiClient = ApiClient();
+      _repository = HttpFocusRepository(apiClient: _ownedApiClient!);
+    }
+    _speechService = widget.speechService ?? createSpeechService();
+
+    _todayViewModel = TodayViewModel(
+      repository: _repository,
+      onPendingApprovalsChanged: (count) =>
+          _pendingApprovalsCount.value = count,
+    );
+    _brainDumpViewModel = BrainDumpViewModel(
+      repository: _repository,
+      speechService: _speechService,
+      onDumpTriaged: () {
+        _todayViewModel.loadAll();
+      },
+    );
+    _vaultViewModel = VaultViewModel(repository: _repository);
+    _approvalsViewModel = ApprovalsViewModel(
+      repository: _repository,
+      onPendingCountChanged: (count) => _pendingApprovalsCount.value = count,
+    );
+
+    _router = GoRouter(
+      initialLocation: widget.initialLocation,
+      routes: [
+        GoRoute(path: '/', redirect: (_, _) => '/today'),
+        StatefulShellRoute.indexedStack(
+          builder: (context, state, navigationShell) {
+            return ValueListenableBuilder<int>(
+              valueListenable: _pendingApprovalsCount,
+              builder: (context, pendingCount, _) {
+                return AppShell(
+                  navigationShell: navigationShell,
+                  themeMode: _themeMode,
+                  onToggleTheme: _toggleThemeMode,
+                  pendingApprovalsCount: pendingCount,
+                );
+              },
+            );
+          },
+          branches: [
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/today',
+                  builder: (context, state) =>
+                      TodayScreen(viewModel: _todayViewModel),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/dump',
+                  builder: (context, state) =>
+                      BrainDumpScreen(viewModel: _brainDumpViewModel),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/vault',
+                  builder: (context, state) =>
+                      VaultScreen(viewModel: _vaultViewModel),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: '/approvals',
+                  builder: (context, state) =>
+                      ApprovalsScreen(viewModel: _approvalsViewModel),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+
+    // Kick off initial data fetches cleanly on startup.
+    _todayViewModel.loadAll();
+    _brainDumpViewModel.loadRecent();
+    _vaultViewModel.initialize();
+    _approvalsViewModel.load();
+  }
+
+  void _toggleThemeMode() {
+    setState(() {
+      _themeMode = _themeMode == ThemeMode.dark
+          ? ThemeMode.light
+          : ThemeMode.dark;
+    });
+  }
+
+  @override
+  void dispose() {
+    _router.dispose();
+    _todayViewModel.dispose();
+    _brainDumpViewModel.dispose();
+    _vaultViewModel.dispose();
+    _approvalsViewModel.dispose();
+    _pendingApprovalsCount.dispose();
+    _ownedApiClient?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      title: 'Focus OS',
+      debugShowCheckedModeBanner: false,
+      themeMode: _themeMode,
+      theme: FocusTheme.light(),
+      darkTheme: FocusTheme.dark(),
+      routerConfig: _router,
+    );
+  }
+}

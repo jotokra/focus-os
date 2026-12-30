@@ -1,0 +1,37 @@
+# Focus OS Frontend (`frontend/AGENTS.md`)
+
+Flutter Web PWA (and native-ready) ADHD cockpit client for Focus OS.
+
+## Architecture (Feature-First MVVM)
+
+- `lib/main.dart` — Enables path URL strategy (`usePathUrlStrategy()`) and mounts `FocusOsApp`.
+- `lib/app.dart` — Dependency wiring (`ApiClient` → `HttpFocusRepository` → ViewModels), `GoRouter` (`StatefulShellRoute.indexedStack`), and dark/light theme mode toggle.
+- `lib/data/`
+  - `models/` — Immutable Dart models matching `backend/src/focus_os/models.py` (`fromJson` / `toJson`).
+  - `services/api_client.dart` — HTTP JSON client defaulting to same-origin `''` on Web, `http://127.0.0.1:7892` on native, or `--dart-define=API_BASE_URL=...`.
+  - `services/speech_service.dart` — Conditional import exposing Web Speech API (`dart:js_interop`) on Web and a graceful stub on non-web/tests.
+  - `repositories/focus_repository.dart` — Abstract `FocusRepository` interface + `HttpFocusRepository` implementation (cleanly swappable with a fake in tests).
+- `lib/ui/core/`
+  - `theme.dart` — Calm ADHD design tokens (`FocusColors` extension, soft charcoal-sage dark default + warm ivory light theme, 16px radii, 48x48dp tap targets).
+  - `app_shell.dart` — Responsive shell (`NavigationRail` at `>= 840px`, bottom `NavigationBar` on mobile, `maxWidth: 1040` centered content).
+  - `widgets/` — `CalmCard`, `TimeChip` (honest buffered durations), `AnimatedCheckButton`.
+- `lib/ui/features/`
+  - `today/` — Quick Win hero card, Top 3 priorities (max 3), Visual Calendar Timeline, Pomodoro / Body-Double Timer with check-in bar, and Did-Do List toggle (never shows pending to-dos).
+  - `brain_dump/` — Frictionless capture canvas, voice dictation toggle, triaged plan preview, and recent dumps.
+  - `vault/` — Hybrid/Exact/Semantic search over `~/Vault/`, reindex trigger, clean note reader, and Append Note dialog.
+  - `approvals/` — `A4` Human-in-the-Loop approval queue with payload previews and 1-tap Approve/Reject.
+
+## Verification Commands
+
+Run inside `frontend/`:
+
+```bash
+flutter analyze              # Static analysis (must pass with 0 issues)
+flutter test                 # Widget + ViewModel tests using FakeFocusRepository
+flutter build web --release  # Builds frontend/build/web/index.html served by FastAPI
+```
+
+## See also
+
+- `../AGENTS.md` — Repo-level Focus OS contract
+- `../backend/src/focus_os/models.py` — Canonical Pydantic API schemas

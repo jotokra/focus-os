@@ -1,0 +1,518 @@
+{
+  "resources": [
+    {
+      "description": "JSON snapshot of Today's completed-only Done List.",
+      "name": "resource_done_today",
+      "uri": "focus://done/today"
+    },
+    {
+      "description": "JSON snapshot of Today's Focus OS cockpit.",
+      "name": "resource_today",
+      "uri": "focus://today"
+    },
+    {
+      "description": "Return JSON list of the 10 most recently indexed Vault notes.",
+      "name": "recent_vault_notes",
+      "uri": "focus://vault/recent"
+    }
+  ],
+  "server": "focus-os",
+  "tools": [
+    {
+      "description": "Capture and triage a raw brain dump into tasks and an Inbox Vault note.",
+      "name": "capture_brain_dump",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_create_tasks": {
+            "default": true,
+            "type": "boolean"
+          },
+          "save_to_vault": {
+            "default": true,
+            "type": "boolean"
+          },
+          "source": {
+            "default": "mcp",
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Record an explicit A4 approval/rejection with audit logging (never auto-executes).",
+      "name": "decide_approval",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_id": {
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "approved",
+              "rejected"
+            ],
+            "type": "string"
+          },
+          "edited_payload": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "notes": {
+            "default": "",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_id",
+          "decision"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Check Focus OS database and Vault readiness.",
+      "name": "focus_health",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "description": "Return the completed-only Done List for a date (never includes open to-dos).",
+      "name": "get_done_list",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "description": "Return Today's ADHD cockpit snapshot (Top 3, Quick Win, calendar, active timer).",
+      "name": "get_today_dashboard",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "description": "List pending A4 approval items awaiting explicit human decision.",
+      "name": "list_pending_approvals",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "description": "Manage tasks while enforcing Top-3 cap, single Quick Win, and realistic buffers.",
+      "name": "manage_task",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "list",
+              "create",
+              "update",
+              "complete",
+              "promote_top3",
+              "set_quick_win",
+              "delete"
+            ],
+            "type": "string"
+          },
+          "buffer_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "est_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "first_step": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "is_quick_win": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "is_top3": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Control Pomodoro / Body Double focus sessions.",
+      "name": "start_or_checkin_focus",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "start",
+              "active",
+              "checkin",
+              "complete"
+            ],
+            "type": "string"
+          },
+          "current_step": {
+            "default": "",
+            "type": "string"
+          },
+          "duration_minutes": {
+            "default": 25,
+            "type": "integer"
+          },
+          "mark_task_done": {
+            "default": false,
+            "type": "boolean"
+          },
+          "mode": {
+            "default": "pomodoro",
+            "enum": [
+              "pomodoro",
+              "body_double"
+            ],
+            "type": "string"
+          },
+          "next_step": {
+            "default": "",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "type": "string"
+          },
+          "outcome": {
+            "default": "",
+            "type": "string"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "step_done": {
+            "default": false,
+            "type": "boolean"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "task_title": {
+            "default": "",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Upsert calendar events into the local Focus OS calendar cache.",
+      "name": "sync_calendar_events",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "events": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "replace_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Run a built-in Focus OS workflow (reindex_vault, sync_calendar_ics) or n8n webhook.",
+      "name": "trigger_workflow",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "workflow_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow_name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Atomically append markdown to a Vault note (optionally under ## heading) and re-index.",
+      "name": "vault_append_note",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "heading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "markdown": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "markdown"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Read a markdown note strictly inside ~/Vault by relative path.",
+      "name": "vault_read_note",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Run a non-destructive incremental reindex of ~/Vault markdown notes.",
+      "name": "vault_reindex",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "description": "Search the Obsidian Vault using hybrid (RRF), FTS5 BM25, or local semantic search.",
+      "name": "vault_search",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 10,
+            "type": "integer"
+          },
+          "mode": {
+            "default": "hybrid",
+            "enum": [
+              "hybrid",
+              "fts",
+              "semantic"
+            ],
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "transport": [
+    "streamable-http:/mcp",
+    "stdio:focus-os-mcp"
+  ]
+}

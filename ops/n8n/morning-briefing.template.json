@@ -1,0 +1,51 @@
+{
+  "name": "Focus OS — Morning Briefing (Phase 2 Template)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "cron-morning",
+      "name": "Weekday 08:00 Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 280],
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "0 8 * * 1-5" }]
+        }
+      }
+    },
+    {
+      "id": "fetch-today",
+      "name": "Fetch Focus OS Today Dashboard",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 280],
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:7892/api/v1/dashboard/today"
+      }
+    },
+    {
+      "id": "append-daily",
+      "name": "Append Briefing to Vault Daily",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 280],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:7892/api/v1/vault/append",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ rel_path: 'Daily/' + $json.date + '.md', heading: 'Morning Briefing', markdown: '- Top 3 count: ' + ($json.top3 || []).length + '\\n- Quick Win: ' + ($json.quick_win ? $json.quick_win.title : 'Pick one 2-min win') }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Weekday 08:00 Trigger": {
+      "main": [[{ "node": "Fetch Focus OS Today Dashboard", "type": "main", "index": 0 }]]
+    },
+    "Fetch Focus OS Today Dashboard": {
+      "main": [[{ "node": "Append Briefing to Vault Daily", "type": "main", "index": 0 }]]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "name": "Focus OS — Evening Did-Do List (Phase 2 Template)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "cron-evening",
+      "name": "Daily 20:00 Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 280],
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "0 20 * * *" }]
+        }
+      }
+    },
+    {
+      "id": "fetch-done",
+      "name": "Fetch Done List (Zero To-Dos)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 280],
+      "parameters": {
+        "method": "GET",
+        "url": "http://127.0.0.1:7892/api/v1/dashboard/done"
+      }
+    },
+    {
+      "id": "append-done",
+      "name": "Append Done Today to Vault Daily",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 280],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:7892/api/v1/vault/append",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ rel_path: 'Daily/' + $json.date + '.md', heading: 'Done Today', markdown: ($json.items || []).map(i => '- [' + i.kind + '] ' + i.title).join('\\n') || '- Showed up and rested.' }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Daily 20:00 Trigger": {
+      "main": [[{ "node": "Fetch Done List (Zero To-Dos)", "type": "main", "index": 0 }]]
+    },
+    "Fetch Done List (Zero To-Dos)": {
+      "main": [[{ "node": "Append Done Today to Vault Daily", "type": "main", "index": 0 }]]
+    }
+  }
+}

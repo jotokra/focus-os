@@ -1,0 +1,8 @@
+# Example Caddy reverse proxy snippet for Focus OS on your local network / VPN
+# Copy into your Caddyfile and replace focus.local with your local hostname.
+focus.local {
+	reverse_proxy 127.0.0.1:7892 {
+		flush_interval -1
+	}
+	tls internal
+}

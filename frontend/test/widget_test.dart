@@ -1,0 +1,262 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:focus_os_app/app.dart';
+import 'package:focus_os_app/data/models/models.dart';
+import 'package:focus_os_app/ui/features/today/view_models/today_view_model.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fakes/fake_focus_repository.dart';
+
+void main() {
+  Future<void> pumpFocusApp(
+    WidgetTester tester, {
+    required FakeFocusRepository repository,
+    Size surfaceSize = const Size(1280, 800),
+    String initialLocation = '/today',
+  }) async {
+    tester.view.physicalSize = surfaceSize;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      FocusOsApp(
+        repository: repository,
+        initialLocation: initialLocation,
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'Today dashboard renders Quick Win, Top 3, Timeline, and starts a Focus session',
+    (tester) async {
+      final repo = FakeFocusRepository();
+      await pumpFocusApp(tester, repository: repo);
+
+      // Quick Win Hero Card
+      expect(find.text('2-MINUTE QUICK WIN'), findsOneWidget);
+      expect(find.text('Reply to dentist confirmation text'), findsOneWidget);
+
+      // Top 3 Priorities
+      expect(find.text('Top 3 Priorities'), findsOneWidget);
+      expect(find.text('File quarterly tax receipt'), findsOneWidget);
+      expect(find.text('Prepare sprint demo notes'), findsOneWidget);
+      expect(find.text('Order standing desk cable tray'), findsOneWidget);
+      expect(find.text('20m · 15+5m buf'), findsOneWidget);
+
+      // Visual Calendar Timeline
+      expect(find.text('Visual Timeline'), findsOneWidget);
+      expect(find.text('Architecture Sync'), findsOneWidget);
+      expect(find.text('Protected Deep Work Block'), findsOneWidget);
+
+      // Start 2-Min Win Focus Session
+      await tester.tap(find.text('Start 2-Min Win'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.textContaining('Body Double'), findsWidgets);
+      expect(find.text('Finish'), findsOneWidget);
+
+      // Submit a step check-in
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Check-in note'),
+        'Opened Messages app',
+      );
+      await tester.tap(find.text('Done → next step'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Opened Messages app'), findsOneWidget);
+
+      // Unmount widget cleanly so active timer is disposed without leaks
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets(
+    'Completing a task moves it to Did-Do Done List and never shows pending to-dos',
+    (tester) async {
+      final repo = FakeFocusRepository();
+      await pumpFocusApp(tester, repository: repo);
+
+      // Complete a Top 3 priority task
+      final completeButton = find.bySemanticsLabel(
+        'Complete task File quarterly tax receipt',
+      );
+      expect(completeButton, findsOneWidget);
+      await tester.tap(completeButton);
+      await tester.pumpAndSettle();
+
+      // Switch to Did-Do List
+      await tester.tap(find.text('Did-Do (1)'));
+      await tester.pumpAndSettle();
+
+      // Completed item appears in Did-Do list
+      expect(find.text('Did-Do Wins'), findsOneWidget);
+      expect(find.text('File quarterly tax receipt'), findsOneWidget);
+
+      // Pending tasks MUST NOT appear in Did-Do list
+      expect(find.text('Prepare sprint demo notes'), findsNothing);
+      expect(find.text('Order standing desk cable tray'), findsNothing);
+      expect(find.text('Reply to dentist confirmation text'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Brain Dump submission renders triaged Top 3, Quick Win, and Vault badge',
+    (tester) async {
+      final repo = FakeFocusRepository();
+      await pumpFocusApp(tester, repository: repo, initialLocation: '/dump');
+
+      expect(find.text('Brain Dump → Plan'), findsOneWidget);
+
+      await tester.enterText(
+        find.byType(TextField).first,
+        'Need to submit tax form before Friday and call plumber about kitchen tap',
+      );
+      await tester.tap(find.text('Triage & Plan'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Triage Plan'), findsOneWidget);
+      expect(
+        find.text('Open the tax portal tab and sign in (2m)'),
+        findsOneWidget,
+      );
+      expect(find.text('Submit tax form'), findsOneWidget);
+      expect(find.text('Call plumber about kitchen tap'), findsOneWidget);
+      expect(find.text('Inbox/2026-12-30-brain-dump.md'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Vault Search renders hits and opens full note preview cleanly',
+    (tester) async {
+      final repo = FakeFocusRepository();
+      await pumpFocusApp(tester, repository: repo, initialLocation: '/vault');
+
+      expect(find.text('~/Vault/ Brain'), findsOneWidget);
+      expect(find.text('ADHD Morning Reset'), findsOneWidget);
+      expect(find.text('HowTo/adhd-morning-reset.md'), findsOneWidget);
+
+      // Search specifically for "morning"
+      await tester.enterText(find.byType(TextField).first, 'morning');
+      await tester.tap(find.text('Search'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ADHD Morning Reset'), findsOneWidget);
+      expect(find.text('2026-12-30 Daily Log'), findsNothing);
+
+      // Tap search hit to open note preview
+      await tester.tap(find.text('ADHD Morning Reset'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Append Note'), findsOneWidget);
+      expect(
+        find.textContaining('Start with a single 2-minute win'),
+        findsWidgets,
+      );
+    },
+  );
+
+  testWidgets(
+    'Approvals screen approves and rejects pending A4 cards',
+    (tester) async {
+      final repo = FakeFocusRepository();
+      await pumpFocusApp(
+        tester,
+        repository: repo,
+        initialLocation: '/approvals',
+      );
+
+      expect(find.text('A4 Approval Gate'), findsOneWidget);
+      expect(find.text('Publish Keychron K2 Keyboard Draft'), findsOneWidget);
+      expect(find.text('Cancel unused streaming trial'), findsOneWidget);
+
+      // Approve the first card
+      await tester.tap(find.text('Approve').first);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Publish Keychron K2 Keyboard Draft'), findsNothing);
+      expect(find.text('Cancel unused streaming trial'), findsOneWidget);
+
+      // Reject the second card
+      await tester.tap(find.text('Reject').first);
+      await tester.pumpAndSettle();
+
+      // Pending queue is now calm and empty
+      expect(
+        find.text('All clear — nothing waiting for approval'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Responsive layout renders cleanly at desktop (1280x800) and mobile (390x844) with zero overflow',
+    (tester) async {
+      final repo = FakeFocusRepository();
+
+      // Desktop layout uses NavigationRail
+      await pumpFocusApp(
+        tester,
+        repository: repo,
+        surfaceSize: const Size(1280, 800),
+      );
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      // Mobile layout uses bottom NavigationBar across all 4 tabs
+      await pumpFocusApp(
+        tester,
+        repository: repo,
+        surfaceSize: const Size(390, 844),
+      );
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      for (final tab in const ['Dump', 'Vault', 'Approvals', 'Today']) {
+        await tester.tap(find.text(tab).last);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  test('TodayViewModel formats realistic buffered durations and disposes timer cleanly', () async {
+    final repo = FakeFocusRepository();
+    final vm = TodayViewModel(repository: repo);
+    await vm.loadAll();
+
+    expect(vm.dashboard, isNotNull);
+    expect(vm.dashboard!.top3.length, 3);
+    expect(vm.dashboard!.top3.first.realisticMinutes, 20);
+
+    await vm.startFocus(
+      task: vm.dashboard!.quickWin,
+      mode: 'body_double',
+      durationMinutes: 2,
+    );
+    expect(vm.activeSession, isNotNull);
+    expect(vm.remainingSeconds, greaterThan(0));
+
+    vm.dispose();
+  });
+
+  test('TaskItem model serializes and preserves realistic buffer total', () {
+    final task = TaskItem.fromJson(const {
+      'id': 't-1',
+      'title': 'Send invoice',
+      'est_minutes': 15,
+      'buffer_minutes': 5,
+      'is_top3': true,
+      'first_step': 'Open invoice template',
+      'created_at': '2026-12-30T08:00:00Z',
+      'updated_at': '2026-12-30T08:00:00Z',
+    });
+
+    expect(task.realisticMinutes, 20);
+    expect(task.toJson()['is_top3'], isTrue);
+    expect(task.toJson()['first_step'], 'Open invoice template');
+  });
+}

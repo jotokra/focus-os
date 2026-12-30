@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sanitization tripwire
+        run: bash scripts/sanitize.sh
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend deps
+        working-directory: backend
+        run: uv sync --frozen
+      - name: Lint, typecheck, and test
+        working-directory: backend
+        run: |
+          uv run ruff check src tests
+          uv run pyright
+          uv run pytest -q

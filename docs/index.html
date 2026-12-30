@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>Focus OS — Calm, Local-First ADHD Cockpit &amp; Obsidian Second Brain</title>
+  <meta name="description" content="Outsource the dips, not the spikes. A calm, self-hosted ADHD dashboard, voice Brain Dump, Did-Do Done List, Obsidian Vault search, and MCP server." />
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      /* Calm ADHD Palette — Warm Ivory Light & Soft Charcoal-Sage Dark (WCAG AA+) */
+      --bg: light-dark(#F7F4EE, #131817);
+      --surface: light-dark(#FFFDF9, #1A2220);
+      --surface-alt: light-dark(#EFECE4, #202A27);
+      --border: light-dark(#DDD6C9, #2B3733);
+      --control-border: light-dark(#7A756B, #667872);
+
+      --text: light-dark(#1C2220, #EDF2F0);
+      --text-muted: light-dark(#4D5753, #A4B4AE);
+
+      --sage: light-dark(#24664F, #7CC4A6);
+      --sage-on: light-dark(#FFFFFF, #0D1E18);
+      --sage-soft: light-dark(#E5F2EC, #1C302A);
+      --sage-border: light-dark(#9BC8B6, #365A4E);
+
+      --amber: light-dark(#94520E, #E9A64C);
+      --amber-on: light-dark(#FFFFFF, #1E1508);
+      --amber-soft: light-dark(#FBF1E1, #2C2316);
+      --amber-border: light-dark(#D8AE76, #6E5128);
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --max-w: 1040px;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html {
+        scroll-behavior: smooth;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Visually hidden utility (shows on focus for skip links) */
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link:focus-visible {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 1000;
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      background: var(--sage);
+      color: var(--sage-on);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    :where(a:any-link, button, input, textarea, summary):focus-visible {
+      outline: 3px solid var(--sage);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: min(100% - 2rem, var(--max-w));
+      margin-inline: auto;
+    }
+
+    /* Top Bar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block: 0.85rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--sage);
+      box-shadow: 0 0 0 4px var(--sage-soft);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 44px;
+      padding-inline: 0.85rem;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--surface-alt);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-block-size: 44px;
+      min-inline-size: 44px;
+      padding-inline: 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--control-border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    /* Branch theme toggle labels purely with CSS so no-JS still matches OS */
+    .theme-btn .label-to-light { display: none; }
+    .theme-btn .label-to-dark { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .label-to-light {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+      }
+      :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-btn .label-to-dark {
+        display: none;
+      }
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .label-to-light {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-btn .label-to-dark {
+      display: none;
+    }
+
+    /* Hero */
+    .hero {
+      padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 5vw, 3.25rem);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      border: 1px solid var(--sage-border);
+      color: var(--sage);
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      margin: 1rem 0 0.9rem;
+      font-size: clamp(2.1rem, 5.2vw, 3.4rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-inline-size: 18ch;
+    }
+
+    .hero-sub {
+      margin: 0 0 1.6rem;
+      font-size: clamp(1.08rem, 2.1vw, 1.25rem);
+      color: var(--text-muted);
+      max-inline-size: 56ch;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-block-size: 48px;
+      padding: 0.7rem 1.25rem;
+      border-radius: var(--radius-md);
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.96rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--sage);
+      color: var(--sage-on);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: var(--amber-on);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--control-border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-alt);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .btn {
+        transition: transform 140ms ease-out, opacity 140ms ease-out;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+    }
+
+    /* Sections */
+    section {
+      padding-block: clamp(2rem, 5vw, 3.5rem);
+    }
+
+    .section-head {
+      margin-bottom: 1.5rem;
+      max-inline-size: 60ch;
+    }
+
+    .eyebrow {
+      margin: 0 0 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sage);
+    }
+
+    h2 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .section-lead {
+      margin: 0;
+      color: var(--text-muted);
+    }
+
+    /* Interactive Demo Cockpit */
+    .cockpit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .card {
+      container-type: inline-size;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+    }
+
+    .card-quickwin {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+
+    .card-label {
+      margin: 0 0 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+    }
+
+    .card h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.15rem;
+      line-height: 1.3;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .timer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--amber-border);
+    }
+
+    .timer-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .timer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Demo Top 3 & Did-Do Toggle */
+    .mode-switch {
+      display: inline-flex;
+      gap: 0.35rem;
+      padding: 0.25rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .mode-switch button {
+      min-block-size: 40px;
+      padding: 0.35rem 0.9rem;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-switch button[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .task-list {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.8rem 0.9rem;
+      border-radius: var(--radius-md);
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+    }
+
+    .task-item input[type="checkbox"] {
+      flex: 0 0 auto;
+      inline-size: 24px;
+      block-size: 24px;
+      margin-top: 2px;
+      accent-color: var(--sage);
+      cursor: pointer;
+    }
+
+    .task-title {
+      display: block;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .task-step {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .done-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.8rem 0.95rem;
+      border-radius: var(--radius-md);
+      background: var(--sage-soft);
+      border: 1px solid var(--sage-border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Brain Dump Demo */
+    .dump-field {
+      width: 100%;
+      min-block-size: 112px;
+      padding: 0.85rem;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--control-border);
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      resize: vertical;
+      margin-top: 0.45rem;
+    }
+
+    .dump-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.8rem;
+    }
+
+    .triage-result {
+      margin-top: 1rem;
+      padding: 0.95rem;
+      border-radius: var(--radius-md);
+      background: var(--sage-soft);
+      border: 1px solid var(--sage-border);
+    }
+
+    .triage-result ol {
+      margin: 0.5rem 0 0;
+      padding-left: 1.25rem;
+    }
+
+    .triage-result li {
+      margin-bottom: 0.3rem;
+    }
+
+    /* Feature Grid */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 1rem;
+    }
+
+    .feature-card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .feature-tag {
+      display: inline-block;
+      margin-bottom: 0.55rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--sage);
+    }
+
+    @container (min-width: 360px) {
+      .feature-card {
+        padding: 1.5rem;
+      }
+    }
+
+    /* Code & Quickstart */
+    .code-box {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+
+    pre {
+      margin: 0;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .copy-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Roadmap List */
+    .roadmap-list {
+      display: grid;
+      gap: 0.75rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .roadmap-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding: 1rem 1.2rem;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+    }
+
+    .phase-badge {
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .phase-badge.live {
+      background: var(--sage-soft);
+      color: var(--sage);
+      border-color: var(--sage-border);
+    }
+
+    /* Footer */
+    footer.site-footer {
+      margin-top: 2rem;
+      padding-block: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .footer-inner a {
+      color: var(--sage);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Focus OS</span>
+      </a>
+
+      <nav aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#try-it">Try It</a></li>
+          <li><a href="#how-it-helps">Why ADHD</a></li>
+          <li><a href="#quickstart">Quickstart</a></li>
+          <li><a href="https://github.com/jotokra/focus-os">GitHub</a></li>
+        </ul>
+      </nav>
+
+      <button type="button" id="theme-toggle" class="theme-btn">
+        <span class="label-to-dark">Dark mode</span>
+        <span class="label-to-light">Light mode</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Centralized polite live region for interactive announcements -->
+    <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <section class="hero">
+      <div class="container">
+        <span class="pill">Open Source · Self-Hosted · Obsidian + MCP</span>
+        <h1 id="main-heading" tabindex="-1">Outsource the dips, not the spikes.</h1>
+        <p class="hero-sub">
+          Your ADHD brain is brilliant at ideas and terrible at holding 40 mental tabs.
+          <strong>Focus OS</strong> is a calm, local-first cockpit that turns brain dumps into
+          <strong>Top 3 priorities</strong>, one <strong>2-minute Quick Win</strong>, and a guilt-free
+          <strong>Did-Do list</strong> — backed by your own Obsidian Markdown vault and 14 MCP tools.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-amber" href="#try-it">Try the 30-second demo</a>
+          <a class="btn btn-primary" href="https://github.com/jotokra/focus-os">View on GitHub</a>
+          <a class="btn btn-outline" href="#quickstart">Run in 3 commands</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive ADHD Preview -->
+    <section id="try-it">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Feel it before you install it</p>
+          <h2>No guilt lists. Just one tiny step.</h2>
+          <p class="section-lead">
+            Click around below — this runs locally in your browser so you can feel the exact workflow of the Flutter cockpit.
+          </p>
+        </div>
+
+        <div class="cockpit-grid">
+          <!-- Card 1: 2-Min Quick Win + Top 3 / Did-Do -->
+          <article class="card card-quickwin">
+            <p class="card-label">Easiest 2-Minute Start</p>
+            <h3 id="qw-title">Open the scary envelope and read line 1 only</h3>
+            <span class="meta-chip">7m realistic · 2m + 5m buffer</span>
+
+            <div class="timer-row">
+              <div>
+                <div class="timer-readout" id="timer-display" aria-label="2 minutes remaining">02:00</div>
+                <span class="task-step" id="timer-caption">Body-double mode ready. Zero pressure.</span>
+              </div>
+              <div class="timer-actions">
+                <button type="button" class="btn btn-amber" id="timer-toggle">Start 2-Min Win</button>
+                <button type="button" class="btn btn-outline" id="timer-reset">Reset</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Top 3 Only <-> Did-Do List -->
+          <article class="card">
+            <div class="mode-switch" role="group" aria-label="Task list view">
+              <button type="button" id="view-top3" aria-pressed="true">Top 3 Only</button>
+              <button type="button" id="view-diddo" aria-pressed="false">Did-Do (<span id="done-count">1</span>)</button>
+            </div>
+
+            <div id="panel-top3">
+              <h3>What actually matters today</h3>
+              <p class="section-lead" style="margin-bottom: 0.85rem; font-size: 0.92rem;">
+                Check one off and watch it move to your Did-Do list.
+              </p>
+              <div class="task-list" id="top3-list"></div>
+            </div>
+
+            <div id="panel-diddo" hidden>
+              <h3>What you actually finished</h3>
+              <p class="section-lead" style="margin-bottom: 0.85rem; font-size: 0.92rem;">
+                Zero to-dos allowed here. Just proof you showed up.
+              </p>
+              <div class="task-list" id="diddo-list"></div>
+            </div>
+          </article>
+
+          <!-- Card 3: Messy Brain Dump -> Plan -->
+          <article class="card" style="grid-column: 1 / -1;">
+            <p class="eyebrow">Brain Dump to Plan</p>
+            <h3>Barf out everything in your head</h3>
+            <label for="dump-input" class="section-lead" style="display: block; font-size: 0.94rem;">
+              Messy sentences are welcome. Focus OS picks Top 3, adds honest buffers, and saves the raw note to your Obsidian <code>Inbox/</code>.
+            </label>
+            <textarea
+              id="dump-input"
+              class="dump-field"
+              aria-describedby="dump-hint"
+            >Call dentist before 4pm, reply to Alex about Friday slides, sort the pile of unopened insurance letters on the desk, buy coffee beans, fix broken bike light</textarea>
+            <span id="dump-hint" class="task-step">Edit the text above or click "Sort My Brain" to preview instant local triage.</span>
+
+            <div class="dump-actions">
+              <button type="button" class="btn btn-primary" id="dump-submit">Sort My Brain</button>
+              <button type="button" class="btn btn-outline" id="dump-sample">Load another messy dump</button>
+            </div>
+
+            <div id="triage-output" class="triage-result" hidden>
+              <strong>Your calm plan (saved to <code>Inbox/brain-dump.md</code>):</strong>
+              <p id="triage-qw" style="margin: 0.4rem 0 0; font-weight: 700;"></p>
+              <ol id="triage-list"></ol>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Core Pillars -->
+    <section id="how-it-helps">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Designed around real ADHD friction</p>
+          <h2>Six quiet guardrails that actually stick</h2>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card feature-card">
+            <span class="feature-tag">Starting Friction</span>
+            <h3>One 2-Minute Quick Win</h3>
+            <p>Never stare at a wall of equally loud tasks. One warm card always tells you the smallest 2-minute action to spark momentum.</p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="feature-tag">Time Blindness</span>
+            <h3>Honest Buffered Estimates</h3>
+            <p>Nothing takes "5 minutes." Every task pairs estimated work with an explicit buffer (<code>20m · 15+5m buf</code>) so you stop blaming yourself.</p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="feature-tag">Working Memory</span>
+            <h3>Shared Obsidian Vault</h3>
+            <p>Your notes stay plain Markdown in your own vault. Fast local <code>FTS5</code> + semantic search lets both you and your AI find anything in milliseconds.</p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="feature-tag">Guilt Spirals</span>
+            <h3>Did-Do Done List</h3>
+            <p>At 8 PM, ADHD brains only remember what's unfinished. Switch to Did-Do to see every task, focus sprint, and win — with zero to-dos mixed in.</p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="feature-tag">Agent-Native</span>
+            <h3>14 MCP Tools Built In</h3>
+            <p>Connect Antigravity, Claude, or Cursor over Streamable HTTP (<code>/mcp</code>) or <code>stdio</code>. Your agents read your Today view, triage dumps, and search your vault directly.</p>
+          </article>
+
+          <article class="card feature-card">
+            <span class="feature-tag">Safety Gate (A4)</span>
+            <h3>AI Drafts. You Tap Approve.</h3>
+            <p>Irreversible actions — cancellation emails, filed documents, resale listings — land in an audited Approval Queue so nothing goes out behind your back.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quickstart -->
+    <section id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Self-hosted · Zero lock-in · Works offline</p>
+          <h2>Run on your own machine in 3 commands</h2>
+          <p class="section-lead">
+            Python 3.12 (<code>uv</code> + FastAPI + FastMCP + SQLite) on the server. Flutter Web (and future native builds) on every phone, tablet, and laptop.
+          </p>
+        </div>
+
+        <div class="code-box">
+          <div class="copy-row">
+            <strong>Local quickstart</strong>
+            <button type="button" class="btn btn-outline" id="copy-quickstart">Copy commands</button>
+          </div>
+          <pre id="quickstart-code">git clone https://github.com/jotokra/focus-os.git &amp;&amp; cd focus-os
+make sync &amp;&amp; make build-web
+make dev   # opens on http://127.0.0.1:7892 (+ /mcp)</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section id="roadmap">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Built in calm, shippable slices</p>
+          <h2>What's live now &amp; what's next</h2>
+        </div>
+
+        <ul class="roadmap-list">
+          <li class="roadmap-item">
+            <span class="phase-badge live">V1 · Live</span>
+            <span><strong>ADHD Cockpit + Vault MCP:</strong> Today dashboard, Top 3 cap, 2-Min Quick Win, Pomodoro &amp; Body-Double timer, Did-Do list, Brain Dump triage, Obsidian FTS5/semantic search, 14 MCP tools, WCAG AA tested UI.</span>
+          </li>
+          <li class="roadmap-item">
+            <span class="phase-badge">V2 · Next</span>
+            <span><strong>Daily n8n Rituals:</strong> 8 AM morning briefing, 8 PM Did-Do recap, subscription ("ADHD Tax") email sweep, and calm mobile push nudges.</span>
+          </li>
+          <li class="roadmap-item">
+            <span class="phase-badge">V3 · Planned</span>
+            <span><strong>Documents Photo Drop-Zone:</strong> Snap paper letters on your phone → deskewed B&amp;W OCR PDF → auto-filed folder + plain-English deadline &amp; 2-min Step 1.</span>
+          </li>
+          <li class="roadmap-item">
+            <span class="phase-badge">V4 · Planned</span>
+            <span><strong>Clutter-to-Listing Drop-Zone:</strong> Snap items you mean to sell → clean lighting/crop polish → listing draft → 1-tap <code>A4</code> Approve &amp; Publish.</span>
+          </li>
+          <li class="roadmap-item">
+            <span class="phase-badge">V5 · Planned</span>
+            <span><strong>Native Multi-Platform Flutter Builds:</strong> Native macOS, Windows, Linux, Android, and iOS apps from the same codebase.</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>Focus OS</strong> — Open-source (MIT), local-first, WCAG AA tested.</span>
+      <span>
+        <a href="https://github.com/jotokra/focus-os">GitHub Repository</a> ·
+        <a href="https://github.com/jotokra/focus-os/blob/main/AGENTS.md">AGENTS.md</a> ·
+        <a href="https://github.com/jotokra/focus-os/blob/main/docs/contracts/mcp-tools.json">MCP Spec</a>
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const liveStatus = document.getElementById("live-status");
+      function announce(msg) {
+        liveStatus.textContent = "";
+        window.setTimeout(() => { liveStatus.textContent = msg; }, 30);
+      }
+
+      /* 1. Modern 2-state color-scheme toggle (with system revert & tab sync) */
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const themeBtn = document.getElementById("theme-toggle");
+      const mqlDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function currentRenderedScheme() {
+        if (metaScheme.content === "dark" || metaScheme.content === "light") {
+          return metaScheme.content;
+        }
+        return mqlDark.matches ? "dark" : "light";
+      }
+
+      themeBtn.addEventListener("click", () => {
+        const target = currentRenderedScheme() === "dark" ? "light" : "dark";
+        const systemScheme = mqlDark.matches ? "dark" : "light";
+        if (target === systemScheme) {
+          try { localStorage.removeItem("color-scheme"); } catch (_) {}
+          metaScheme.content = "light dark";
+          announce("Theme reset to follow your system preference.");
+        } else {
+          try { localStorage.setItem("color-scheme", target); } catch (_) {}
+          metaScheme.content = target;
+          announce("Switched to " + target + " mode.");
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = (e.newValue === "light" || e.newValue === "dark") ? e.newValue : "light dark";
+        }
+      });
+
+      /* 2. Interactive 2-Minute Quick Win Timer */
+      let remaining = 120;
+      let timerId = null;
+      const timerDisplay = document.getElementById("timer-display");
+      const timerCaption = document.getElementById("timer-caption");
+      const timerToggle = document.getElementById("timer-toggle");
+      const timerReset = document.getElementById("timer-reset");
+
+      function renderTimer() {
+        const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+        const s = String(remaining % 60).padStart(2, "0");
+        timerDisplay.textContent = m + ":" + s;
+        timerDisplay.setAttribute("aria-label", Math.floor(remaining / 60) + " minutes " + (remaining % 60) + " seconds remaining");
+      }
+
+      timerToggle.addEventListener("click", () => {
+        if (timerId !== null) {
+          window.clearInterval(timerId);
+          timerId = null;
+          timerToggle.textContent = "Resume 2-Min Win";
+          timerCaption.textContent = "Paused — come back whenever you're ready.";
+          announce("Timer paused.");
+          return;
+        }
+        if (remaining <= 0) remaining = 120;
+        timerToggle.textContent = "Pause";
+        timerCaption.textContent = "Just 2 minutes. You only need to start.";
+        announce("2-minute Quick Win timer started.");
+        timerId = window.setInterval(() => {
+          remaining -= 1;
+          renderTimer();
+          if (remaining === 60) announce("1 minute remaining.");
+          if (remaining <= 0) {
+            window.clearInterval(timerId);
+            timerId = null;
+            timerToggle.textContent = "Start Another 2m";
+            timerCaption.textContent = "You started! That was the hardest part.";
+            announce("2-minute Quick Win complete! You started.");
+          }
+        }, 1000);
+      });
+
+      timerReset.addEventListener("click", () => {
+        if (timerId !== null) {
+          window.clearInterval(timerId);
+          timerId = null;
+        }
+        remaining = 120;
+        renderTimer();
+        timerToggle.textContent = "Start 2-Min Win";
+        timerCaption.textContent = "Body-double mode ready. Zero pressure.";
+        announce("Timer reset to 2 minutes.");
+      });
+
+      /* 3. Interactive Top 3 <-> Did-Do List */
+      const state = {
+        top3: [
+          { id: "t1", title: "Call dentist to book checkup", step: "Just dial the number — 15m (10+5m buf)" },
+          { id: "t2", title: "Reply to Alex on Friday design", step: "Send a 2-sentence answer — 20m (15+5m buf)" },
+          { id: "t3", title: "Sort desk insurance letter", step: "Open envelope & read line 1 — 7m (2+5m buf)" }
+        ],
+        done: [
+          { title: "Emptied brain into Focus OS Inbox", detail: "Completed earlier today" }
+        ]
+      };
+
+      const top3El = document.getElementById("top3-list");
+      const diddoEl = document.getElementById("diddo-list");
+      const doneCountEl = document.getElementById("done-count");
+      const btnTop3 = document.getElementById("view-top3");
+      const btnDidDo = document.getElementById("view-diddo");
+      const panelTop3 = document.getElementById("panel-top3");
+      const panelDidDo = document.getElementById("panel-diddo");
+
+      function renderTasks() {
+        doneCountEl.textContent = String(state.done.length);
+        top3El.innerHTML = "";
+        if (state.top3.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "done-pill";
+          empty.textContent = "Top 3 cleared! Go take a guilt-free break.";
+          top3El.appendChild(empty);
+        } else {
+          state.top3.forEach((task) => {
+            const label = document.createElement("label");
+            label.className = "task-item";
+            const cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.addEventListener("change", () => {
+              state.top3 = state.top3.filter((t) => t.id !== task.id);
+              state.done.unshift({ title: task.title, detail: "Moved to Did-Do just now" });
+              renderTasks();
+              announce("Completed: " + task.title + ". Moved to your Did-Do list.");
+            });
+            const body = document.createElement("span");
+            const titleSpan = document.createElement("span");
+            titleSpan.className = "task-title";
+            titleSpan.textContent = task.title;
+            const stepSpan = document.createElement("span");
+            stepSpan.className = "task-step";
+            stepSpan.textContent = task.step;
+            body.append(titleSpan, stepSpan);
+            label.append(cb, body);
+            top3El.appendChild(label);
+          });
+        }
+
+        diddoEl.innerHTML = "";
+        state.done.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "done-pill";
+          const left = document.createElement("span");
+          left.textContent = "✓ " + item.title;
+          const right = document.createElement("span");
+          right.className = "task-step";
+          right.textContent = item.detail;
+          row.append(left, right);
+          diddoEl.appendChild(row);
+        });
+      }
+
+      btnTop3.addEventListener("click", () => {
+        btnTop3.setAttribute("aria-pressed", "true");
+        btnDidDo.setAttribute("aria-pressed", "false");
+        panelTop3.hidden = false;
+        panelDidDo.hidden = true;
+      });
+      btnDidDo.addEventListener("click", () => {
+        btnTop3.setAttribute("aria-pressed", "false");
+        btnDidDo.setAttribute("aria-pressed", "true");
+        panelTop3.hidden = true;
+        panelDidDo.hidden = false;
+      });
+      renderTasks();
+
+      /* 4. Interactive Local Brain Dump Triage */
+      const samples = [
+        "Call dentist before 4pm, reply to Alex about Friday slides, sort the pile of unopened insurance letters on the desk, buy coffee beans, fix broken bike light",
+        "My kitchen is a mess, I forgot to cancel that $19 free trial, need to email Sam back about Monday, and I have 38 browser tabs I am scared to close",
+        "Finish tax receipt scan before Friday deadline, stretch for 5 minutes, water plants, prepare 3 bullet points for tomorrow's standup"
+      ];
+      let sampleIdx = 0;
+      const dumpInput = document.getElementById("dump-input");
+      const dumpSubmit = document.getElementById("dump-submit");
+      const dumpSample = document.getElementById("dump-sample");
+      const triageOut = document.getElementById("triage-output");
+      const triageQw = document.getElementById("triage-qw");
+      const triageList = document.getElementById("triage-list");
+
+      dumpSample.addEventListener("click", () => {
+        sampleIdx = (sampleIdx + 1) % samples.length;
+        dumpInput.value = samples[sampleIdx];
+        dumpInput.focus();
+      });
+
+      dumpSubmit.addEventListener("click", () => {
+        const raw = dumpInput.value.trim();
+        if (!raw) {
+          announce("Type or paste anything first — messy is totally fine.");
+          dumpInput.focus();
+          return;
+        }
+        const parts = raw
+          .split(/[\n,;]+|\band\b/i)
+          .map((s) => s.replace(/^[-*•\d.)\s]+/, "").trim())
+          .filter((s) => s.length > 3);
+
+        const top3 = (parts.length ? parts : [raw]).slice(0, 3);
+        const easiest = [...top3].sort((a, b) => a.length - b.length)[0];
+
+        triageQw.textContent = "Easiest 2-Min Quick Win: Start with \"" + easiest + "\" (just 2 minutes, +5m buffer).";
+        triageList.innerHTML = "";
+        top3.forEach((item, idx) => {
+          const est = item.length < 28 ? 10 : item.length < 52 ? 20 : 30;
+          const buf = Math.max(5, Math.round(est * 0.33));
+          const li = document.createElement("li");
+          li.textContent = item + " — " + (est + buf) + "m realistic (" + est + "+" + buf + "m buf)" + (idx === 0 ? " [Priority #1]" : "");
+          triageList.appendChild(li);
+        });
+        triageOut.hidden = false;
+        announce("Brain dump sorted into " + top3.length + " priorities with one 2-minute Quick Win.");
+      });
+
+      /* 5. Copy Quickstart */
+      const copyBtn = document.getElementById("copy-quickstart");
+      const codeEl = document.getElementById("quickstart-code");
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(codeEl.textContent);
+          copyBtn.textContent = "Copied!";
+          announce("Quickstart commands copied to clipboard.");
+          window.setTimeout(() => { copyBtn.textContent = "Copy commands"; }, 2000);
+        } catch (_) {
+          copyBtn.textContent = "Select & copy above";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

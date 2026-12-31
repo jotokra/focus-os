@@ -32,6 +32,7 @@ _ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("focus_os.routers.calendar", "create_calendar_router"),
     ("focus_os.routers.rituals", "create_rituals_router"),
     ("focus_os.routers.documents", "create_documents_router"),
+    ("focus_os.routers.ebay", "create_ebay_router"),
 )
 
 

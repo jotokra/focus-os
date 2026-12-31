@@ -42,6 +42,7 @@ void main() {
       '/dump',
       '/vault',
       '/documents',
+      '/ebay',
       '/rituals',
       '/approvals',
     ]) {
@@ -97,7 +98,7 @@ void main() {
   );
 
   testWidgets(
-    'All 6 routes render cleanly at 200% text scale and reduced motion without overflow',
+    'All 7 routes render cleanly at 200% text scale and reduced motion without overflow',
     (tester) async {
       for (final size in const [
         Size(1280, 900),
@@ -109,6 +110,7 @@ void main() {
           '/dump',
           '/vault',
           '/documents',
+          '/ebay',
           '/rituals',
           '/approvals',
         ]) {

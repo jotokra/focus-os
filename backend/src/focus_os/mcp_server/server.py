@@ -62,6 +62,9 @@ def create_mcp_server(db: Database, settings: Settings) -> FastMCP:
     _optional_register(
         mcp, db, settings, "focus_os.mcp_server.tools_documents", "register_document_tools"
     )
+    _optional_register(
+        mcp, db, settings, "focus_os.mcp_server.tools_ebay", "register_ebay_tools"
+    )
     return mcp
 
 

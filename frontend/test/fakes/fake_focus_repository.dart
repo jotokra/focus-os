@@ -50,6 +50,7 @@ class FakeFocusRepository implements FocusRepository {
     List<BriefingItem>? initialBriefings,
     List<SubscriptionFindingItem>? initialSubscriptions,
     List<DocumentItem>? initialDocuments,
+    List<ResaleListingItem>? initialEbayListings,
   }) : tasks = List<TaskItem>.from(initialTasks ?? _defaultTasks),
        calendar = List<CalendarEvent>.from(initialCalendar ?? _defaultCalendar),
        doneItems = List<DoneItem>.from(initialDoneItems ?? const []),
@@ -75,6 +76,9 @@ class FakeFocusRepository implements FocusRepository {
        ),
        documents = List<DocumentItem>.from(
          initialDocuments ?? _defaultDocuments,
+       ),
+       ebayListings = List<ResaleListingItem>.from(
+         initialEbayListings ?? _defaultEbayListings,
        );
 
   final List<TaskItem> tasks;
@@ -89,6 +93,7 @@ class FakeFocusRepository implements FocusRepository {
   final List<BriefingItem> briefings;
   final List<SubscriptionFindingItem> subscriptions;
   final List<DocumentItem> documents;
+  final List<ResaleListingItem> ebayListings;
   FocusSession? activeSession;
 
   int _idCounter = 100;
@@ -356,6 +361,46 @@ class FakeFocusRepository implements FocusRepository {
       vaultPath: 'Focus/Documents/2026-12-28_CareHealth_Adjustment.md',
       source: 'upload',
       createdAt: '2026-12-28T10:30:00Z',
+    ),
+  ];
+
+  static final List<ResaleListingItem> _defaultEbayListings = [
+    const ResaleListingItem(
+      id: 'ebay-1',
+      title: 'Mechanical Keyboard 75% Aluminum Wireless',
+      brand: 'Keychron',
+      modelName: 'K2',
+      category: 'Electronics',
+      condition: 'USED_GOOD',
+      listingFormat: 'FIXED_PRICE',
+      description:
+          'Clean wireless mechanical keyboard with minor desk wear on the underside. Includes USB-C cable.',
+      suggestedPrice: 59.0,
+      minCompPrice: 45.0,
+      maxCompPrice: 70.0,
+      currency: 'EUR',
+      shippingTier: 'DHL Paket 5kg (6.99 EUR)',
+      marketplace: 'EBAY_DE',
+      status: 'pending_approval',
+      photos: [
+        ResalePhotoPair(
+          index: 0,
+          beforeUrl: '',
+          afterUrl: '',
+          width: 1600,
+          height: 1200,
+          adjustments: [
+            'White balance normalized',
+            'Exposure +8%',
+            'Original item flaws preserved',
+          ],
+        ),
+      ],
+      vaultPath: 'Focus/eBay/2026-12-30_ebay-1.md',
+      approvalId: 'apr-1',
+      source: 'upload',
+      createdAt: '2026-12-30T09:00:00Z',
+      updatedAt: '2026-12-30T09:00:00Z',
     ),
   ];
 
@@ -904,5 +949,192 @@ class FakeFocusRepository implements FocusRepository {
   @override
   Future<void> deleteDocument(String documentId) async {
     documents.removeWhere((d) => d.id == documentId);
+  }
+
+  @override
+  Future<List<ResaleListingItem>> fetchEbayListings({String? status}) async {
+    if (status == null || status.isEmpty) {
+      return List<ResaleListingItem>.unmodifiable(ebayListings);
+    }
+    return ebayListings
+        .where((item) => item.status == status)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<ResaleListingItem> ingestEbayPhotos({
+    required List<PickedPhotoFile> files,
+    String itemHint = '',
+    String condition = 'USED_GOOD',
+    String listingFormat = 'AUCTION',
+    double? suggestedPrice,
+  }) async {
+    final id = 'ebay-${++_idCounter}';
+    final title = itemHint.trim().isNotEmpty
+        ? itemHint.trim()
+        : 'Vintage Studio Headphones';
+    final listing = ResaleListingItem(
+      id: id,
+      title: title,
+      category: 'Electronics',
+      condition: condition,
+      listingFormat: listingFormat,
+      description: 'Tested and working. Honest lighting polish applied.',
+      suggestedPrice: suggestedPrice ?? 49.0,
+      minCompPrice: 38.0,
+      maxCompPrice: 62.0,
+      currency: 'EUR',
+      shippingTier: 'DHL Paket 5kg (6.99 EUR)',
+      marketplace: 'EBAY_DE',
+      status: 'pending_approval',
+      photos: [
+        for (var i = 0; i < files.length; i++)
+          ResalePhotoPair(
+            index: i,
+            beforeUrl: '',
+            afterUrl: '',
+            width: 1440,
+            height: 1080,
+            adjustments: const [
+              'Straightened crop',
+              'Original item flaws preserved',
+            ],
+          ),
+      ],
+      vaultPath: 'Focus/eBay/2026-12-30_$id.md',
+      source: 'upload',
+      createdAt: '2026-12-30T13:00:00Z',
+      updatedAt: '2026-12-30T13:00:00Z',
+    );
+    ebayListings.insert(0, listing);
+    approvals.insert(
+      0,
+      ApprovalItem(
+        id: 'apr-$id',
+        kind: 'ebay_listing',
+        title: 'Publish $title',
+        summary: 'Draft ready in eBay queue.',
+        status: 'pending',
+        createdAt: '2026-12-30T13:00:00Z',
+      ),
+    );
+    return listing;
+  }
+
+  @override
+  Future<ResaleListingItem> updateEbayListing(
+    String listingId,
+    ResaleListingUpdateRequest request,
+  ) async {
+    final idx = ebayListings.indexWhere((l) => l.id == listingId);
+    final updated = ebayListings[idx].copyWith(
+      title: request.title,
+      brand: request.brand,
+      modelName: request.modelName,
+      category: request.category,
+      condition: request.condition,
+      listingFormat: request.listingFormat,
+      description: request.description,
+      suggestedPrice: request.suggestedPrice,
+      shippingTier: request.shippingTier,
+      updatedAt: '2026-12-30T13:05:00Z',
+    );
+    ebayListings[idx] = updated;
+    return updated;
+  }
+
+  @override
+  Future<ResaleListingItem> approvePublishEbayListing(
+    String listingId,
+    ResalePublishRequest request,
+  ) async {
+    final idx = ebayListings.indexWhere((l) => l.id == listingId);
+    final current = ebayListings[idx];
+    final nextStatus = request.mode == 'draft_only'
+        ? 'draft_saved'
+        : 'published';
+    final updated = current.copyWith(
+      title: request.edits?.title ?? current.title,
+      suggestedPrice: request.edits?.suggestedPrice ?? current.suggestedPrice,
+      description: request.edits?.description ?? current.description,
+      shippingTier: request.edits?.shippingTier ?? current.shippingTier,
+      status: nextStatus,
+      ebayListingUrl: nextStatus == 'published'
+          ? 'https://www.ebay.de/itm/1234567890'
+          : current.ebayListingUrl,
+      publishError: '',
+      updatedAt: '2026-12-30T13:10:00Z',
+    );
+    ebayListings[idx] = updated;
+    final aprIdx = approvals.indexWhere((a) => a.id == current.approvalId);
+    if (aprIdx != -1) {
+      approvals[aprIdx] = approvals[aprIdx].copyWith(status: 'approved');
+    }
+    return updated;
+  }
+
+  @override
+  Future<ResaleListingItem> rejectEbayListing(
+    String listingId, {
+    String notes = '',
+  }) async {
+    final idx = ebayListings.indexWhere((l) => l.id == listingId);
+    final current = ebayListings[idx];
+    final updated = current.copyWith(
+      status: 'rejected',
+      updatedAt: '2026-12-30T13:12:00Z',
+    );
+    ebayListings[idx] = updated;
+    final aprIdx = approvals.indexWhere((a) => a.id == current.approvalId);
+    if (aprIdx != -1) {
+      approvals[aprIdx] = approvals[aprIdx].copyWith(
+        status: 'rejected',
+        decisionNotes: notes,
+      );
+    }
+    return updated;
+  }
+
+  @override
+  Future<ResaleSyncResult> syncEbayInbox() async {
+    final synced = ResaleListingItem(
+      id: 'ebay-${++_idCounter}',
+      title: 'USB-C Monitor Hub 4K',
+      category: 'Electronics',
+      condition: 'USED_EXCELLENT',
+      listingFormat: 'FIXED_PRICE',
+      description: 'Synced from Inbox-eBay album.',
+      suggestedPrice: 35.0,
+      minCompPrice: 28.0,
+      maxCompPrice: 44.0,
+      currency: 'EUR',
+      shippingTier: 'DHL Paket 2kg (5.49 EUR)',
+      marketplace: 'EBAY_DE',
+      status: 'pending_approval',
+      photos: const [
+        ResalePhotoPair(
+          index: 0,
+          beforeUrl: '',
+          afterUrl: '',
+          width: 1200,
+          height: 900,
+          adjustments: ['Original item flaws preserved'],
+        ),
+      ],
+      source: 'drop_zone',
+      createdAt: '2026-12-30T13:15:00Z',
+      updatedAt: '2026-12-30T13:15:00Z',
+    );
+    ebayListings.insert(0, synced);
+    return ResaleSyncResult(
+      processedCount: 1,
+      skippedCount: 1,
+      listings: [synced],
+    );
+  }
+
+  @override
+  Future<void> deleteEbayListing(String listingId) async {
+    ebayListings.removeWhere((l) => l.id == listingId);
   }
 }

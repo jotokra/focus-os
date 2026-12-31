@@ -60,6 +60,19 @@ class Settings(BaseSettings):
     documents_burst_seconds: int = 120
     documents_auto_approve_threshold: float = 0.80
 
+    # Phase 4: eBay / Resale Photo Drop-Zone (Deterministic Polish + A4 Publish)
+    ebay_output_dir: Path = Field(default_factory=lambda: REPO_ROOT / "data" / "ebay")
+    ebay_inbox_dir: Path = Field(default_factory=lambda: REPO_ROOT / "data" / "inbox_ebay")
+    photos_ebay_album: str = "Inbox-eBay"
+    ebay_burst_seconds: int = 180
+    ebay_marketplace: str = "EBAY_DE"
+    ebay_sandbox: bool = True
+    ebay_access_token: str | None = None
+    ebay_merchant_location_key: str = "default"
+    ebay_fulfillment_policy_id: str | None = None
+    ebay_payment_policy_id: str | None = None
+    ebay_return_policy_id: str | None = None
+
     cors_origins: list[str] = Field(
         default_factory=lambda: [
             "http://127.0.0.1:7892",

@@ -252,6 +252,73 @@
         "title": "Body_post_ingest_document_api_v1_documents_ingest_post",
         "type": "object"
       },
+      "Body_post_ingest_listing_api_v1_ebay_ingest_post": {
+        "properties": {
+          "condition": {
+            "default": "USED_GOOD",
+            "enum": [
+              "NEW",
+              "OPEN_BOX",
+              "USED_EXCELLENT",
+              "USED_GOOD",
+              "USED_ACCEPTABLE",
+              "FOR_PARTS"
+            ],
+            "title": "Condition",
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "format": "binary",
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "item_hint": {
+            "default": "",
+            "title": "Item Hint",
+            "type": "string"
+          },
+          "listing_format": {
+            "default": "AUCTION",
+            "enum": [
+              "AUCTION",
+              "FIXED_PRICE"
+            ],
+            "title": "Listing Format",
+            "type": "string"
+          },
+          "marketplace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketplace"
+          },
+          "suggested_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Price"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "title": "Body_post_ingest_listing_api_v1_ebay_ingest_post",
+        "type": "object"
+      },
       "BrainDumpCreate": {
         "properties": {
           "auto_create_tasks": {
@@ -1257,6 +1324,446 @@
           "sent"
         ],
         "title": "NotifyResultOut",
+        "type": "object"
+      },
+      "ResaleListingOut": {
+        "properties": {
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Id"
+          },
+          "brand": {
+            "default": "",
+            "title": "Brand",
+            "type": "string"
+          },
+          "category": {
+            "default": "Electronics",
+            "title": "Category",
+            "type": "string"
+          },
+          "condition": {
+            "default": "USED_GOOD",
+            "enum": [
+              "NEW",
+              "OPEN_BOX",
+              "USED_EXCELLENT",
+              "USED_GOOD",
+              "USED_ACCEPTABLE",
+              "FOR_PARTS"
+            ],
+            "title": "Condition",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "default": "EUR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "ebay_listing_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ebay Listing Id"
+          },
+          "ebay_listing_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ebay Listing Url"
+          },
+          "ebay_offer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ebay Offer Id"
+          },
+          "ebay_sku": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ebay Sku"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "listing_format": {
+            "default": "AUCTION",
+            "enum": [
+              "AUCTION",
+              "FIXED_PRICE"
+            ],
+            "title": "Listing Format",
+            "type": "string"
+          },
+          "marketplace": {
+            "default": "EBAY_DE",
+            "title": "Marketplace",
+            "type": "string"
+          },
+          "max_comp_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Comp Price"
+          },
+          "min_comp_price": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min Comp Price"
+          },
+          "model_name": {
+            "default": "",
+            "title": "Model Name",
+            "type": "string"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/ResalePhotoPair"
+            },
+            "title": "Photos",
+            "type": "array"
+          },
+          "publish_error": {
+            "default": "",
+            "title": "Publish Error",
+            "type": "string"
+          },
+          "shipping_tier": {
+            "default": "DHL Paket 5kg (6.99 EUR)",
+            "title": "Shipping Tier",
+            "type": "string"
+          },
+          "source": {
+            "default": "upload",
+            "title": "Source",
+            "type": "string"
+          },
+          "status": {
+            "default": "pending_approval",
+            "enum": [
+              "pending_approval",
+              "approved",
+              "published",
+              "draft_saved",
+              "rejected",
+              "publish_failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "suggested_price": {
+            "default": 0.0,
+            "title": "Suggested Price",
+            "type": "number"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "vault_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vault Path"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ResaleListingOut",
+        "type": "object"
+      },
+      "ResaleListingUpdate": {
+        "properties": {
+          "brand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Brand"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "enum": [
+                  "NEW",
+                  "OPEN_BOX",
+                  "USED_EXCELLENT",
+                  "USED_GOOD",
+                  "USED_ACCEPTABLE",
+                  "FOR_PARTS"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "listing_format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "AUCTION",
+                  "FIXED_PRICE"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing Format"
+          },
+          "model_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Name"
+          },
+          "shipping_tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shipping Tier"
+          },
+          "suggested_price": {
+            "anyOf": [
+              {
+                "maximum": 100000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Price"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "ResaleListingUpdate",
+        "type": "object"
+      },
+      "ResalePhotoPair": {
+        "properties": {
+          "adjustments": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Adjustments",
+            "type": "array"
+          },
+          "after_url": {
+            "title": "After Url",
+            "type": "string"
+          },
+          "before_url": {
+            "title": "Before Url",
+            "type": "string"
+          },
+          "height": {
+            "default": 0,
+            "title": "Height",
+            "type": "integer"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "width": {
+            "default": 0,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "before_url",
+          "after_url"
+        ],
+        "title": "ResalePhotoPair",
+        "type": "object"
+      },
+      "ResalePublishRequest": {
+        "properties": {
+          "edits": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResaleListingUpdate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "default": "publish",
+            "enum": [
+              "publish",
+              "draft_only"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "notes": {
+            "default": "",
+            "title": "Notes",
+            "type": "string"
+          }
+        },
+        "title": "ResalePublishRequest",
+        "type": "object"
+      },
+      "ResaleRejectRequest": {
+        "properties": {
+          "notes": {
+            "default": "",
+            "title": "Notes",
+            "type": "string"
+          }
+        },
+        "title": "ResaleRejectRequest",
+        "type": "object"
+      },
+      "ResaleSyncResultOut": {
+        "properties": {
+          "listings": {
+            "items": {
+              "$ref": "#/components/schemas/ResaleListingOut"
+            },
+            "title": "Listings",
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "processed_count": {
+            "default": 0,
+            "title": "Processed Count",
+            "type": "integer"
+          },
+          "skipped_count": {
+            "default": 0,
+            "title": "Skipped Count",
+            "type": "integer"
+          }
+        },
+        "title": "ResaleSyncResultOut",
         "type": "object"
       },
       "RitualScheduleOut": {
@@ -3041,6 +3548,433 @@
         "summary": "Get Document Preview",
         "tags": [
           "documents"
+        ]
+      }
+    },
+    "/api/v1/ebay/ingest": {
+      "post": {
+        "operationId": "post_ingest_listing_api_v1_ebay_ingest_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_post_ingest_listing_api_v1_ebay_ingest_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResaleListingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Ingest Listing",
+        "tags": [
+          "ebay"
+        ]
+      }
+    },
+    "/api/v1/ebay/listings": {
+      "get": {
+        "operationId": "get_listings_api_v1_ebay_listings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResaleListingOut"
+                  },
+                  "title": "Response Get Listings Api V1 Ebay Listings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Listings",
+        "tags": [
+          "ebay"
+        ]
+      }
+    },
+    "/api/v1/ebay/listings/{listing_id}": {
+      "delete": {
+        "operationId": "delete_listing_by_id_api_v1_ebay_listings__listing_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delete Listing By Id Api V1 Ebay Listings  Listing Id  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Listing By Id",
+        "tags": [
+          "ebay"
+        ]
+      },
+      "get": {
+        "operationId": "get_listing_by_id_api_v1_ebay_listings__listing_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResaleListingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Listing By Id",
+        "tags": [
+          "ebay"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_listing_api_v1_ebay_listings__listing_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResaleListingUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResaleListingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Listing",
+        "tags": [
+          "ebay"
+        ]
+      }
+    },
+    "/api/v1/ebay/listings/{listing_id}/approve-publish": {
+      "post": {
+        "operationId": "post_approve_publish_api_v1_ebay_listings__listing_id__approve_publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResalePublishRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResaleListingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Approve Publish",
+        "tags": [
+          "ebay"
+        ]
+      }
+    },
+    "/api/v1/ebay/listings/{listing_id}/photos/{kind}/{index}": {
+      "get": {
+        "operationId": "get_listing_photo_api_v1_ebay_listings__listing_id__photos__kind___index__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "before",
+                "after"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "title": "Index",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Listing Photo",
+        "tags": [
+          "ebay"
+        ]
+      }
+    },
+    "/api/v1/ebay/listings/{listing_id}/reject": {
+      "post": {
+        "operationId": "post_reject_listing_api_v1_ebay_listings__listing_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResaleRejectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResaleListingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Reject Listing",
+        "tags": [
+          "ebay"
+        ]
+      }
+    },
+    "/api/v1/ebay/sync-inbox": {
+      "post": {
+        "operationId": "post_sync_inbox_api_v1_ebay_sync_inbox_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResaleSyncResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Post Sync Inbox",
+        "tags": [
+          "ebay"
         ]
       }
     },

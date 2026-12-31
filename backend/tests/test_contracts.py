@@ -35,6 +35,10 @@ EXPECTED_MCP_TOOLS = {
     "get_document",
     "ingest_document_files",
     "sync_document_dropzone",
+    "list_resale_listings",
+    "draft_resale_from_files",
+    "sync_ebay_dropzone",
+    "publish_resale_listing",
 }
 
 EXPECTED_MCP_RESOURCES = {
@@ -43,6 +47,7 @@ EXPECTED_MCP_RESOURCES = {
     "focus://vault/recent",
     "focus://briefing/latest",
     "focus://documents/recent",
+    "focus://ebay/recent",
 }
 
 EXPECTED_API_PATHS = {
@@ -87,6 +92,13 @@ EXPECTED_API_PATHS = {
     "/api/v1/documents/{doc_id}/preview",
     "/api/v1/documents/ingest",
     "/api/v1/documents/sync-inbox",
+    "/api/v1/ebay/listings",
+    "/api/v1/ebay/listings/{listing_id}",
+    "/api/v1/ebay/ingest",
+    "/api/v1/ebay/listings/{listing_id}/approve-publish",
+    "/api/v1/ebay/listings/{listing_id}/reject",
+    "/api/v1/ebay/listings/{listing_id}/photos/{kind}/{index}",
+    "/api/v1/ebay/sync-inbox",
 }
 
 

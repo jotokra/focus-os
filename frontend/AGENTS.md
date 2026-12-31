@@ -20,6 +20,7 @@ Flutter Web PWA (and native-ready) ADHD cockpit client for Focus OS.
     - `brain_dump/` — Frictionless capture canvas, voice dictation toggle, triaged plan preview, and recent dumps.
     - `vault/` — Hybrid/Exact/Semantic search over `~/Vault/`, reindex trigger, clean note reader, and Append Note dialog.
     - `documents/` — Multi-page photo drop-zone, crisp B&W scan toggle, drop-zone sync, and Scary-Letter triage cards (summary, deadline, 2-min Step 1 focus launcher, PDF viewer link, Vault badge) reachable via `/documents` without adding a 6th tab.
+    - `ebay/` — Deterministic photo polish drop-zone, Before vs. After preview cards, editable title/price/description/shipping fields, price comps, and 1-tap `Approve & Publish` / `Save Draft` / `Reject` `A4` queue reachable via `/ebay` without adding a 6th tab.
     - `rituals/` — Scheduled agentic rituals (Morning Briefing, Evening Did-Do List, ADHD Tax Audit) with enable switches, Run Now, degraded/failed Retry, one-at-a-time ADHD Tax cancellation drafting into A4, briefing history, and Test Push nudges.
     - `approvals/` — `A4` Human-in-the-Loop approval queue with payload previews and 1-tap Approve/Reject.
 

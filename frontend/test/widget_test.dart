@@ -398,6 +398,120 @@ void main() {
     },
   );
 
+  testWidgets(
+    'eBay screen navigates from Sell Item, polishes photos, previews Before/After, edits fields, and runs A4 Approve/Draft/Reject + Sync',
+    (tester) async {
+      final repo = FakeFocusRepository();
+      final picker = FakePhotoPickerService();
+      final opener = FakeUrlOpenerService();
+
+      await pumpFocusApp(
+        tester,
+        repository: repo,
+        photoPickerService: picker,
+        urlOpenerService: opener,
+        initialLocation: '/today',
+      );
+
+      // Navigate via calm "Sell Item" CTA from Today header
+      await tester.tap(find.text('Sell Item'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('eBay Photo Drop-Zone'), findsOneWidget);
+      expect(
+        find.text('Mechanical Keyboard 75% Aluminum Wireless'),
+        findsWidgets,
+      );
+      expect(find.text('Comps: €45–€70'), findsOneWidget);
+      expect(find.text('Original item flaws preserved'), findsOneWidget);
+
+      // Pick item photos, fill hint, and Polish & Draft Listing
+      await tester.tap(find.text('Pick Item Photos'));
+      await tester.pumpAndSettle();
+      expect(find.text('letter_page_1.jpg'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Item hint / brand & model (optional)'),
+        'Studio Monitor Headphones',
+      );
+      await tester.tap(find.text('Polish & Draft Listing'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Studio Monitor Headphones'), findsWidgets);
+      expect(find.text('Before vs. After Polish'), findsWidgets);
+
+      // Edit title & price on the new top card and Save Draft
+      final titleField = find
+          .widgetWithText(TextField, 'Listing title (max 80 chars)')
+          .first;
+      await tester.ensureVisible(titleField);
+      await tester.enterText(titleField, 'Studio Monitor Headphones Pro');
+
+      final saveDraftBtn = find.text('Save Draft').first;
+      await tester.ensureVisible(saveDraftBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(saveDraftBtn);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Saved "Studio Monitor Headphones Pro" as an eBay draft.'),
+        findsOneWidget,
+      );
+
+      // Approve & Publish the remaining pending keyboard listing
+      final approveBtn = find.text('Approve & Publish').first;
+      await tester.ensureVisible(approveBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(approveBtn);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Published "Mechanical Keyboard 75% Aluminum Wireless"'),
+        findsOneWidget,
+      );
+
+      // Switch to Published / Drafts filter and verify Open on eBay link works
+      final pubFilter = find.textContaining('Published / Drafts');
+      await tester.ensureVisible(pubFilter);
+      await tester.pumpAndSettle();
+      await tester.tap(pubFilter);
+      await tester.pumpAndSettle();
+
+      final openEbayBtn = find.text('Open on eBay').first;
+      await tester.ensureVisible(openEbayBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(openEbayBtn);
+      await tester.pumpAndSettle();
+      expect(opener.openedUrls, contains('https://www.ebay.de/itm/1234567890'));
+
+      // Sync Inbox-eBay and Reject the newly synced card
+      final syncBtn = find.text('Sync Inbox-eBay');
+      await tester.ensureVisible(syncBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(syncBtn);
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Inbox-eBay sync drafted 1 listing'),
+        findsOneWidget,
+      );
+
+      final pendingFilter = find.textContaining('Pending (');
+      await tester.ensureVisible(pendingFilter);
+      await tester.pumpAndSettle();
+      await tester.tap(pendingFilter);
+      await tester.pumpAndSettle();
+      expect(find.text('USB-C Monitor Hub 4K'), findsWidgets);
+
+      final rejectBtn = find.text('Reject').first;
+      await tester.ensureVisible(rejectBtn);
+      await tester.pumpAndSettle();
+      await tester.tap(rejectBtn);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Rejected "USB-C Monitor Hub 4K" — nothing published.'),
+        findsOneWidget,
+      );
+    },
+  );
+
   test('TodayViewModel formats realistic buffered durations and disposes timer cleanly', () async {
     final repo = FakeFocusRepository();
     final vm = TodayViewModel(repository: repo);

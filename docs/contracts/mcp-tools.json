@@ -16,6 +16,11 @@
       "uri": "focus://done/today"
     },
     {
+      "description": "JSON snapshot of the 10 most recent resale listings.",
+      "name": "resource_recent_ebay",
+      "uri": "focus://ebay/recent"
+    },
+    {
       "description": "JSON snapshot of Today's Focus OS cockpit.",
       "name": "resource_today",
       "uri": "focus://today"
@@ -92,6 +97,49 @@
         "required": [
           "approval_id",
           "decision"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Deterministically polish local product photos and draft a pending A4 eBay listing.",
+      "name": "draft_resale_from_files",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "condition": {
+            "default": "USED_GOOD",
+            "enum": [
+              "NEW",
+              "OPEN_BOX",
+              "USED_EXCELLENT",
+              "USED_GOOD",
+              "USED_ACCEPTABLE",
+              "FOR_PARTS"
+            ],
+            "type": "string"
+          },
+          "file_paths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "item_hint": {
+            "default": "",
+            "type": "string"
+          },
+          "listing_format": {
+            "default": "AUCTION",
+            "enum": [
+              "AUCTION",
+              "FIXED_PRICE"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_paths"
         ],
         "type": "object"
       }
@@ -242,6 +290,31 @@
         "additionalProperties": false,
         "properties": {
           "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "description": "List resale listings ordered newest first with optional status filter.",
+      "name": "list_resale_listings",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 20,
+            "type": "integer"
+          },
+          "status": {
             "anyOf": [
               {
                 "type": "string"
@@ -410,6 +483,38 @@
         },
         "required": [
           "action"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Save an eBay draft locally or publish live ONLY after explicit A4 confirmation.",
+      "name": "publish_resale_listing",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_a4_approval": {
+            "default": false,
+            "type": "boolean"
+          },
+          "listing_id": {
+            "type": "string"
+          },
+          "mode": {
+            "default": "draft_only",
+            "enum": [
+              "publish",
+              "draft_only"
+            ],
+            "type": "string"
+          },
+          "notes": {
+            "default": "",
+            "type": "string"
+          }
+        },
+        "required": [
+          "listing_id"
         ],
         "type": "object"
       }
@@ -590,6 +695,15 @@
     {
       "description": "Scan the configured inbox folder and optional Photos album for new documents.",
       "name": "sync_document_dropzone",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "description": "Scan the configured eBay inbox folder and optional Photos album for new item photos.",
+      "name": "sync_ebay_dropzone",
       "parameters": {
         "additionalProperties": false,
         "properties": {},

@@ -409,6 +409,92 @@ class DocumentSyncResultOut(BaseModel):
     notes: list[str] = Field(default_factory=list)
 
 
+ResaleCondition = Literal[
+    "NEW",
+    "OPEN_BOX",
+    "USED_EXCELLENT",
+    "USED_GOOD",
+    "USED_ACCEPTABLE",
+    "FOR_PARTS",
+]
+ResaleFormat = Literal["AUCTION", "FIXED_PRICE"]
+ResaleStatus = Literal[
+    "pending_approval",
+    "approved",
+    "published",
+    "draft_saved",
+    "rejected",
+    "publish_failed",
+]
+
+
+class ResalePhotoPair(BaseModel):
+    index: int
+    before_url: str
+    after_url: str
+    width: int = 0
+    height: int = 0
+    adjustments: list[str] = Field(default_factory=list)
+
+
+class ResaleListingOut(BaseModel):
+    id: str
+    title: str
+    brand: str = ""
+    model_name: str = ""
+    category: str = "Electronics"
+    condition: ResaleCondition = "USED_GOOD"
+    listing_format: ResaleFormat = "AUCTION"
+    description: str = ""
+    suggested_price: float = 0.0
+    min_comp_price: float | None = None
+    max_comp_price: float | None = None
+    currency: str = "EUR"
+    shipping_tier: str = "DHL Paket 5kg (6.99 EUR)"
+    marketplace: str = "EBAY_DE"
+    status: ResaleStatus = "pending_approval"
+    photos: list[ResalePhotoPair] = Field(default_factory=list)
+    vault_path: str | None = None
+    approval_id: str | None = None
+    ebay_sku: str | None = None
+    ebay_offer_id: str | None = None
+    ebay_listing_id: str | None = None
+    ebay_listing_url: str | None = None
+    publish_error: str = ""
+    source: str = "upload"
+    created_at: str
+    updated_at: str
+
+
+class ResaleListingUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=80)
+    brand: str | None = None
+    model_name: str | None = None
+    category: str | None = None
+    condition: ResaleCondition | None = None
+    listing_format: ResaleFormat | None = None
+    description: str | None = None
+    suggested_price: float | None = Field(default=None, ge=0.0, le=100000.0)
+    shipping_tier: str | None = None
+
+
+class ResalePublishRequest(BaseModel):
+    mode: Literal["publish", "draft_only"] = "publish"
+    notes: str = ""
+    edits: ResaleListingUpdate | None = None
+
+
+class ResaleRejectRequest(BaseModel):
+    notes: str = ""
+
+
+class ResaleSyncResultOut(BaseModel):
+    processed_count: int = 0
+    skipped_count: int = 0
+    listings: list[ResaleListingOut] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
 class HealthResponse(BaseModel):
     status: Literal["ok"] = "ok"
     version: str

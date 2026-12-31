@@ -14,6 +14,8 @@ import 'ui/features/brain_dump/view_models/brain_dump_view_model.dart';
 import 'ui/features/brain_dump/views/brain_dump_screen.dart';
 import 'ui/features/documents/view_models/documents_view_model.dart';
 import 'ui/features/documents/views/documents_screen.dart';
+import 'ui/features/ebay/view_models/ebay_view_model.dart';
+import 'ui/features/ebay/views/ebay_screen.dart';
 import 'ui/features/rituals/view_models/rituals_view_model.dart';
 import 'ui/features/rituals/views/rituals_screen.dart';
 import 'ui/features/today/view_models/today_view_model.dart';
@@ -53,6 +55,7 @@ class _FocusOsAppState extends State<FocusOsApp> {
   late final BrainDumpViewModel _brainDumpViewModel;
   late final VaultViewModel _vaultViewModel;
   late final DocumentsViewModel _documentsViewModel;
+  late final EbayViewModel _ebayViewModel;
   late final RitualsViewModel _ritualsViewModel;
   late final ApprovalsViewModel _approvalsViewModel;
   late final GoRouter _router;
@@ -101,6 +104,14 @@ class _FocusOsAppState extends State<FocusOsApp> {
     _approvalsViewModel = ApprovalsViewModel(
       repository: _repository,
       onPendingCountChanged: (count) => _pendingApprovalsCount.value = count,
+    );
+    _ebayViewModel = EbayViewModel(
+      repository: _repository,
+      photoPicker: _photoPickerService,
+      urlOpener: _urlOpenerService,
+      onApprovalsChanged: () {
+        _approvalsViewModel.load();
+      },
     );
     _ritualsViewModel = RitualsViewModel(
       repository: _repository,
@@ -193,6 +204,11 @@ class _FocusOsAppState extends State<FocusOsApp> {
                   builder: (context, state) =>
                       ApprovalsScreen(viewModel: _approvalsViewModel),
                 ),
+                GoRoute(
+                  path: '/ebay',
+                  builder: (context, state) =>
+                      EbayScreen(viewModel: _ebayViewModel),
+                ),
               ],
             ),
           ],
@@ -205,6 +221,7 @@ class _FocusOsAppState extends State<FocusOsApp> {
     _brainDumpViewModel.loadRecent();
     _vaultViewModel.initialize();
     _documentsViewModel.load();
+    _ebayViewModel.load();
     _ritualsViewModel.loadAll();
     _approvalsViewModel.load();
   }
@@ -224,6 +241,7 @@ class _FocusOsAppState extends State<FocusOsApp> {
     _brainDumpViewModel.dispose();
     _vaultViewModel.dispose();
     _documentsViewModel.dispose();
+    _ebayViewModel.dispose();
     _ritualsViewModel.dispose();
     _approvalsViewModel.dispose();
     _pendingApprovalsCount.dispose();

@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:focus_os_app/data/models/models.dart';
@@ -105,7 +106,16 @@ class _ApprovalsScreenState extends State<ApprovalsScreen> {
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
+                        OutlinedButton.icon(
+                          onPressed: () => context.go('/ebay'),
+                          icon: const Icon(
+                            Icons.local_offer_outlined,
+                            size: 18,
+                          ),
+                          label: const Text('Open eBay Queue'),
+                        ),
                         ChoiceChip(
                           label: Text('Pending (${vm.pendingCount})'),
                           selected: vm.filter == 'pending',

@@ -47,6 +47,10 @@ def test_settings(tmp_path: Path, tmp_vault: Path) -> Settings:
         scheduler_enabled=False,
         documents_output_dir=tmp_path / "documents_out",
         documents_inbox_dir=tmp_path / "documents_inbox",
+        ebay_output_dir=tmp_path / "ebay_out",
+        ebay_inbox_dir=tmp_path / "ebay_inbox",
+        ebay_sandbox=True,
+        ebay_access_token=None,
     )
 
 

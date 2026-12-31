@@ -449,6 +449,11 @@ class _TodayHeader extends StatelessWidget {
                     icon: const Icon(Icons.document_scanner_outlined, size: 18),
                     label: const Text('Scan Letter'),
                   ),
+                  OutlinedButton.icon(
+                    onPressed: () => context.go('/ebay'),
+                    icon: const Icon(Icons.local_offer_outlined, size: 18),
+                    label: const Text('Sell Item'),
+                  ),
                   FilledButton.icon(
                     onPressed: onAddTask,
                     icon: const Icon(Icons.add_rounded, size: 18),

@@ -237,6 +237,37 @@ CREATE TABLE IF NOT EXISTS documents (
 );
 
 CREATE INDEX IF NOT EXISTS idx_documents_date_cat ON documents(doc_date, category);
+
+CREATE TABLE IF NOT EXISTS resale_listings (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    brand TEXT NOT NULL DEFAULT '',
+    model_name TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL DEFAULT 'Electronics',
+    condition TEXT NOT NULL DEFAULT 'USED_GOOD',
+    listing_format TEXT NOT NULL DEFAULT 'AUCTION',
+    description TEXT NOT NULL DEFAULT '',
+    suggested_price REAL NOT NULL DEFAULT 0.0,
+    min_comp_price REAL,
+    max_comp_price REAL,
+    currency TEXT NOT NULL DEFAULT 'EUR',
+    shipping_tier TEXT NOT NULL DEFAULT 'DHL Paket 5kg (6.99 EUR)',
+    marketplace TEXT NOT NULL DEFAULT 'EBAY_DE',
+    status TEXT NOT NULL DEFAULT 'pending_approval',
+    photo_pairs_json TEXT NOT NULL DEFAULT '[]',
+    vault_path TEXT,
+    approval_id TEXT REFERENCES approval_items(id) ON DELETE SET NULL,
+    ebay_sku TEXT,
+    ebay_offer_id TEXT,
+    ebay_listing_id TEXT,
+    ebay_listing_url TEXT,
+    publish_error TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT 'upload',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_resale_status ON resale_listings(status, created_at);
 """
 
 
@@ -262,7 +293,7 @@ class Database:
             _ensure_column(conn, "workflow_runs", "recovery_hint", "TEXT NOT NULL DEFAULT ''")
             _ensure_column(conn, "workflow_runs", "attempt_count", "INTEGER NOT NULL DEFAULT 1")
             conn.execute(
-                "INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('schema_version', '3')"
+                "INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('schema_version', '4')"
             )
 
     @contextmanager

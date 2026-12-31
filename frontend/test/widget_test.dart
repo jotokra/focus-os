@@ -10,6 +10,8 @@ void main() {
   Future<void> pumpFocusApp(
     WidgetTester tester, {
     required FakeFocusRepository repository,
+    FakePhotoPickerService? photoPickerService,
+    FakeUrlOpenerService? urlOpenerService,
     Size surfaceSize = const Size(1280, 800),
     String initialLocation = '/today',
   }) async {
@@ -21,6 +23,8 @@ void main() {
     await tester.pumpWidget(
       FocusOsApp(
         repository: repository,
+        photoPickerService: photoPickerService,
+        urlOpenerService: urlOpenerService,
         initialLocation: initialLocation,
       ),
     );
@@ -318,6 +322,79 @@ void main() {
       await tester.tap(find.text('Send Test Push'));
       await tester.pumpAndSettle();
       expect(find.text('Delivered via: ntfy'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Documents screen picks photos, ingests Scary Letter with Deadline + 2m Step 1, syncs Drop-Zone, and launches 2m Focus',
+    (tester) async {
+      final repo = FakeFocusRepository();
+      final picker = FakePhotoPickerService();
+      final opener = FakeUrlOpenerService();
+
+      await pumpFocusApp(
+        tester,
+        repository: repo,
+        photoPickerService: picker,
+        urlOpenerService: opener,
+        initialLocation: '/today',
+      );
+
+      // Navigate via calm "Scan Letter" CTA from Today header (bottom/rail stays at 5 tabs)
+      await tester.tap(find.text('Scan Letter'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Documents & Scary Letters'), findsOneWidget);
+      expect(find.text('Annual Health Insurance Adjustment'), findsOneWidget);
+      expect(find.text('Deadline: 2027-01-15'), findsOneWidget);
+
+      // Pick multi-page photos and process into a searchable PDF
+      await tester.tap(find.text('Pick Letter Photos'));
+      await tester.pumpAndSettle();
+      expect(find.text('letter_page_1.jpg'), findsOneWidget);
+      expect(find.text('letter_page_2.jpg'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Title hint (optional)'),
+        'Winter Power Bill',
+      );
+      await tester.tap(find.text('Process & File PDF'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Winter Power Bill'), findsOneWidget);
+      expect(find.text('Deadline: 2027-01-20'), findsOneWidget);
+      expect(
+        find.text('Check the meter reading number on page 1.'),
+        findsOneWidget,
+      );
+
+      // Trigger Sync Drop-Zone
+      await tester.tap(find.text('Sync Drop-Zone'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Drop-zone sync processed 1 document'),
+        findsOneWidget,
+      );
+      expect(find.text('Municipal Tax Assessment Notice'), findsOneWidget);
+
+      // Open PDF triggers cross-platform URL opener
+      await tester.ensureVisible(find.text('Open PDF').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open PDF').first);
+      await tester.pumpAndSettle();
+      expect(opener.openedUrls, isNotEmpty);
+
+      // Start 2-min focus navigates back to Today with active Body Double session
+      await tester.ensureVisible(find.text('Start 2m Focus').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Start 2m Focus').first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.text('Today Cockpit'), findsOneWidget);
+      expect(find.text('Finish'), findsOneWidget);
+
+      // Unmount cleanly so active timer disposes
+      await tester.pumpWidget(const SizedBox.shrink());
     },
   );
 

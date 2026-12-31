@@ -51,6 +51,15 @@ class Settings(BaseSettings):
     imap_user: str | None = None
     imap_password: str | None = None
 
+    # Phase 3: Documents Photo Drop-Zone (B&W OCR PDF + Scary-Letter Triage)
+    documents_output_dir: Path = Field(default_factory=lambda: REPO_ROOT / "data" / "documents")
+    documents_inbox_dir: Path = Field(
+        default_factory=lambda: REPO_ROOT / "data" / "inbox_documents"
+    )
+    photos_documents_album: str = "Inbox-Documents"
+    documents_burst_seconds: int = 120
+    documents_auto_approve_threshold: float = 0.80
+
     cors_origins: list[str] = Field(
         default_factory=lambda: [
             "http://127.0.0.1:7892",

@@ -212,6 +212,31 @@ CREATE TABLE IF NOT EXISTS subscription_findings (
 
 CREATE INDEX IF NOT EXISTS idx_subscription_status
     ON subscription_findings(status, monthly_estimate);
+
+CREATE TABLE IF NOT EXISTS documents (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    sender TEXT NOT NULL DEFAULT 'Unknown',
+    category TEXT NOT NULL DEFAULT 'General',
+    doc_date TEXT NOT NULL,
+    summary TEXT NOT NULL DEFAULT '',
+    action_required TEXT NOT NULL DEFAULT '',
+    deadline TEXT,
+    first_step TEXT NOT NULL DEFAULT '',
+    confidence REAL NOT NULL DEFAULT 0.85,
+    page_count INTEGER NOT NULL DEFAULT 1,
+    ocr_engine TEXT NOT NULL DEFAULT 'none',
+    ocr_text TEXT NOT NULL DEFAULT '',
+    pdf_path TEXT NOT NULL,
+    preview_path TEXT,
+    vault_path TEXT,
+    task_id TEXT REFERENCES tasks(id) ON DELETE SET NULL,
+    approval_id TEXT REFERENCES approval_items(id) ON DELETE SET NULL,
+    source TEXT NOT NULL DEFAULT 'upload',
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_documents_date_cat ON documents(doc_date, category);
 """
 
 
@@ -237,7 +262,7 @@ class Database:
             _ensure_column(conn, "workflow_runs", "recovery_hint", "TEXT NOT NULL DEFAULT ''")
             _ensure_column(conn, "workflow_runs", "attempt_count", "INTEGER NOT NULL DEFAULT 1")
             conn.execute(
-                "INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('schema_version', '2')"
+                "INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('schema_version', '3')"
             )
 
     @contextmanager

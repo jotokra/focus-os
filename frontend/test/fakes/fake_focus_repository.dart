@@ -1,5 +1,40 @@
+import 'dart:typed_data';
+
 import 'package:focus_os_app/data/models/models.dart';
 import 'package:focus_os_app/data/repositories/focus_repository.dart';
+import 'package:focus_os_app/data/services/photo_picker_service.dart';
+import 'package:focus_os_app/data/services/url_opener_service.dart';
+
+class FakePhotoPickerService implements PhotoPickerService {
+  FakePhotoPickerService({List<PickedPhotoFile>? photos})
+    : _photos =
+          photos ??
+          [
+            PickedPhotoFile(
+              name: 'letter_page_1.jpg',
+              bytes: Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]),
+            ),
+            PickedPhotoFile(
+              name: 'letter_page_2.jpg',
+              bytes: Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]),
+            ),
+          ];
+
+  final List<PickedPhotoFile> _photos;
+
+  @override
+  Future<List<PickedPhotoFile>> pickPhotos() async => _photos;
+}
+
+class FakeUrlOpenerService implements UrlOpenerService {
+  final List<String> openedUrls = [];
+
+  @override
+  Future<bool> openUrl(String url) async {
+    openedUrls.add(url);
+    return true;
+  }
+}
 
 class FakeFocusRepository implements FocusRepository {
   FakeFocusRepository({
@@ -14,6 +49,7 @@ class FakeFocusRepository implements FocusRepository {
     List<WorkflowRunItem>? initialRuns,
     List<BriefingItem>? initialBriefings,
     List<SubscriptionFindingItem>? initialSubscriptions,
+    List<DocumentItem>? initialDocuments,
   }) : tasks = List<TaskItem>.from(initialTasks ?? _defaultTasks),
        calendar = List<CalendarEvent>.from(initialCalendar ?? _defaultCalendar),
        doneItems = List<DoneItem>.from(initialDoneItems ?? const []),
@@ -36,6 +72,9 @@ class FakeFocusRepository implements FocusRepository {
        ),
        subscriptions = List<SubscriptionFindingItem>.from(
          initialSubscriptions ?? _defaultSubscriptions,
+       ),
+       documents = List<DocumentItem>.from(
+         initialDocuments ?? _defaultDocuments,
        );
 
   final List<TaskItem> tasks;
@@ -49,6 +88,7 @@ class FakeFocusRepository implements FocusRepository {
   final List<WorkflowRunItem> runs;
   final List<BriefingItem> briefings;
   final List<SubscriptionFindingItem> subscriptions;
+  final List<DocumentItem> documents;
   FocusSession? activeSession;
 
   int _idCounter = 100;
@@ -293,6 +333,29 @@ class FakeFocusRepository implements FocusRepository {
       confidence: 'uncertain',
       evidenceSubject: 'Your free trial renews next week',
       status: 'detected',
+    ),
+  ];
+
+  static final List<DocumentItem> _defaultDocuments = [
+    const DocumentItem(
+      id: 'doc-1',
+      title: 'Annual Health Insurance Adjustment',
+      sender: 'CareHealth Mutual',
+      category: 'Insurance',
+      docDate: '2026-12-28',
+      summary:
+          'Standard annual rate notice. No payment is overdue; you only need to confirm if you want to switch tiers.',
+      actionRequired: 'Confirm plan tier online or keep current plan.',
+      deadline: '2027-01-15',
+      firstStep: 'Open CareHealth portal and check your member number.',
+      confidence: 0.92,
+      pageCount: 2,
+      ocrEngine: 'tesseract',
+      pdfPath: 'Documents/2026/Insurance/2026-12-28_CareHealth_Adjustment.pdf',
+      pdfUrl: '/api/v1/documents/doc-1/pdf',
+      vaultPath: 'Focus/Documents/2026-12-28_CareHealth_Adjustment.md',
+      source: 'upload',
+      createdAt: '2026-12-28T10:30:00Z',
     ),
   ];
 
@@ -767,5 +830,79 @@ class FakeFocusRepository implements FocusRepository {
       channels: ['ntfy'],
       errors: [],
     );
+  }
+
+  @override
+  Future<List<DocumentItem>> fetchDocuments() async {
+    return List<DocumentItem>.unmodifiable(documents);
+  }
+
+  @override
+  Future<DocumentItem> ingestDocument({
+    required List<PickedPhotoFile> files,
+    String titleHint = '',
+    String? categoryOverride,
+    bool bwMode = true,
+  }) async {
+    final id = 'doc-${++_idCounter}';
+    final title = titleHint.trim().isNotEmpty
+        ? titleHint.trim()
+        : 'Scanned Utility Statement';
+    final category = categoryOverride ?? 'Utilities';
+    final doc = DocumentItem(
+      id: id,
+      title: title,
+      sender: 'City Power Co.',
+      category: category,
+      docDate: '2026-12-30',
+      summary:
+          'Monthly electricity statement with automatic debit already active — no penalty.',
+      actionRequired: 'Verify meter reading if needed.',
+      deadline: '2027-01-20',
+      firstStep: 'Check the meter reading number on page 1.',
+      confidence: 0.94,
+      pageCount: files.length,
+      ocrEngine: 'tesseract',
+      pdfPath: 'Documents/2026/$category/2026-12-30_$id.pdf',
+      pdfUrl: '/api/v1/documents/$id/pdf',
+      vaultPath: 'Focus/Documents/2026-12-30_$id.md',
+      source: 'upload',
+      createdAt: '2026-12-30T12:20:00Z',
+    );
+    documents.insert(0, doc);
+    return doc;
+  }
+
+  @override
+  Future<DocumentSyncResult> syncDocumentsInbox() async {
+    final syncedDoc = DocumentItem(
+      id: 'doc-${++_idCounter}',
+      title: 'Municipal Tax Assessment Notice',
+      sender: 'City Tax Office',
+      category: 'Tax',
+      docDate: '2026-12-30',
+      summary: 'Annual assessment summary synced from Inbox-Documents.',
+      deadline: '2027-02-01',
+      firstStep: 'Confirm bank IBAN matches the bottom line.',
+      confidence: 0.89,
+      pageCount: 1,
+      ocrEngine: 'tesseract',
+      pdfPath: 'Documents/2026/Tax/2026-12-30_Tax_Notice.pdf',
+      pdfUrl: '/api/v1/documents/synced/pdf',
+      vaultPath: 'Focus/Documents/2026-12-30_Tax_Notice.md',
+      source: 'drop_zone',
+      createdAt: '2026-12-30T12:25:00Z',
+    );
+    documents.insert(0, syncedDoc);
+    return DocumentSyncResult(
+      processedCount: 1,
+      skippedCount: 2,
+      documents: [syncedDoc],
+    );
+  }
+
+  @override
+  Future<void> deleteDocument(String documentId) async {
+    documents.removeWhere((d) => d.id == documentId);
   }
 }

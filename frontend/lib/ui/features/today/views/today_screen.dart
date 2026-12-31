@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:focus_os_app/data/models/models.dart';
@@ -442,12 +443,18 @@ class _TodayHeader extends StatelessWidget {
                     }
                   },
                 ),
-                if (!showDoneList)
+                if (!showDoneList) ...[
+                  OutlinedButton.icon(
+                    onPressed: () => context.go('/documents'),
+                    icon: const Icon(Icons.document_scanner_outlined, size: 18),
+                    label: const Text('Scan Letter'),
+                  ),
                   FilledButton.icon(
                     onPressed: onAddTask,
                     icon: const Icon(Icons.add_rounded, size: 18),
                     label: const Text('Add Task'),
                   ),
+                ],
                 IconButton(
                   tooltip: 'Refresh dashboard',
                   onPressed: onRefresh,

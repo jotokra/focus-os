@@ -14,6 +14,7 @@
 | `p1-07` | 1 (V1) | Track D | `done` | Flutter Web bundle, reverse proxy & daemon templates, live smoke verification |
 | `p2-01` | 2 (V2) | Backend | `done` | Built-in agentic `RitualScheduler` (catch-up + retry), Morning Briefing, Did-Do Recap, ADHD Tax one-at-a-time `A4` drafter, ntfy/Telegram push, 8 MCP tools |
 | `p2-02` | 2 (V2) | Frontend | `done` | Flutter Morning Briefing banner, Rituals control center, ADHD Tax one-at-a-time UI + WCAG AA tests |
-| `p3-01`..`p3-04` | 3 (V3) | Intake | `backlog` | Photo Drop-Zone (`Inbox-Documents`) -> B&W OCR PDF -> cloud drive + Scary Letter card |
+| `p3-01` | 3 (V3) | Backend | `done` | Documents Photo Drop-Zone: OpenCV shadow-free B&W scan, multi-page searchable OCR PDF (Tesseract + pypdf), DE+EN Scary-Letter triage, organized filing, Vault/Task/A4 wiring, 4 MCP tools |
+| `p3-02` | 3 (V3) | Frontend | `done` | Flutter `/documents` photo drop-zone & Scary-Letter triage cards (Deadline, 2m Step 1 -> Focus, Open PDF) + WCAG AA tests |
 | `p4-01`..`p4-04` | 4 (V4) | Intake | `backlog` | Photo Drop-Zone (`Inbox-eBay`) -> deterministic polish -> AI draft -> A4 1-tap publish |
 | `p5-01`..`p5-02` | 5 (V5) | Native | `backlog` | Native Flutter multi-platform packaging (macOS, Windows, Linux, Android, iOS) |

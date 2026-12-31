@@ -45,6 +45,8 @@ def test_settings(tmp_path: Path, tmp_vault: Path) -> Settings:
         static_dir=tmp_path / "no_static",
         llm_provider="heuristic",
         scheduler_enabled=False,
+        documents_output_dir=tmp_path / "documents_out",
+        documents_inbox_dir=tmp_path / "documents_inbox",
     )
 
 

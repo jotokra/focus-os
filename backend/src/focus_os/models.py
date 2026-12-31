@@ -366,6 +366,49 @@ class NotifyResultOut(BaseModel):
     errors: list[str] = Field(default_factory=list)
 
 
+DocumentCategory = Literal[
+    "Insurance",
+    "Tax",
+    "Finance",
+    "Health",
+    "Housing",
+    "Utilities",
+    "Work",
+    "General",
+]
+
+
+class DocumentOut(BaseModel):
+    id: str
+    title: str
+    sender: str = "Unknown"
+    category: str = "General"
+    doc_date: str
+    summary: str = ""
+    action_required: str = ""
+    deadline: str | None = None
+    first_step: str = ""
+    confidence: float = 0.85
+    page_count: int = 1
+    ocr_engine: str = "none"
+    ocr_excerpt: str = ""
+    pdf_path: str
+    pdf_url: str = ""
+    preview_url: str | None = None
+    vault_path: str | None = None
+    task_id: str | None = None
+    approval_id: str | None = None
+    source: str = "upload"
+    created_at: str
+
+
+class DocumentSyncResultOut(BaseModel):
+    processed_count: int = 0
+    skipped_count: int = 0
+    documents: list[DocumentOut] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
 class HealthResponse(BaseModel):
     status: Literal["ok"] = "ok"
     version: str

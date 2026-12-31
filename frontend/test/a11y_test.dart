@@ -41,6 +41,7 @@ void main() {
       '/today',
       '/dump',
       '/vault',
+      '/documents',
       '/rituals',
       '/approvals',
     ]) {
@@ -96,7 +97,7 @@ void main() {
   );
 
   testWidgets(
-    'All 5 screens render cleanly at 200% text scale and reduced motion without overflow',
+    'All 6 routes render cleanly at 200% text scale and reduced motion without overflow',
     (tester) async {
       for (final size in const [
         Size(1280, 900),
@@ -107,6 +108,7 @@ void main() {
           '/today',
           '/dump',
           '/vault',
+          '/documents',
           '/rituals',
           '/approvals',
         ]) {

@@ -3,13 +3,17 @@ import 'package:material_ui/material_ui.dart';
 
 import 'data/repositories/focus_repository.dart';
 import 'data/services/api_client.dart';
+import 'data/services/photo_picker_service.dart';
 import 'data/services/speech_service.dart';
+import 'data/services/url_opener_service.dart';
 import 'ui/core/app_shell.dart';
 import 'ui/core/theme.dart';
 import 'ui/features/approvals/view_models/approvals_view_model.dart';
 import 'ui/features/approvals/views/approvals_screen.dart';
 import 'ui/features/brain_dump/view_models/brain_dump_view_model.dart';
 import 'ui/features/brain_dump/views/brain_dump_screen.dart';
+import 'ui/features/documents/view_models/documents_view_model.dart';
+import 'ui/features/documents/views/documents_screen.dart';
 import 'ui/features/rituals/view_models/rituals_view_model.dart';
 import 'ui/features/rituals/views/rituals_screen.dart';
 import 'ui/features/today/view_models/today_view_model.dart';
@@ -22,12 +26,16 @@ class FocusOsApp extends StatefulWidget {
     super.key,
     this.repository,
     this.speechService,
+    this.photoPickerService,
+    this.urlOpenerService,
     this.initialLocation = '/today',
     this.initialThemeMode = ThemeMode.dark,
   });
 
   final FocusRepository? repository;
   final SpeechService? speechService;
+  final PhotoPickerService? photoPickerService;
+  final UrlOpenerService? urlOpenerService;
   final String initialLocation;
   final ThemeMode initialThemeMode;
 
@@ -39,9 +47,12 @@ class _FocusOsAppState extends State<FocusOsApp> {
   ApiClient? _ownedApiClient;
   late final FocusRepository _repository;
   late final SpeechService _speechService;
+  late final PhotoPickerService _photoPickerService;
+  late final UrlOpenerService _urlOpenerService;
   late final TodayViewModel _todayViewModel;
   late final BrainDumpViewModel _brainDumpViewModel;
   late final VaultViewModel _vaultViewModel;
+  late final DocumentsViewModel _documentsViewModel;
   late final RitualsViewModel _ritualsViewModel;
   late final ApprovalsViewModel _approvalsViewModel;
   late final GoRouter _router;
@@ -61,6 +72,9 @@ class _FocusOsAppState extends State<FocusOsApp> {
       _repository = HttpFocusRepository(apiClient: _ownedApiClient!);
     }
     _speechService = widget.speechService ?? createSpeechService();
+    _photoPickerService =
+        widget.photoPickerService ?? createPhotoPickerService();
+    _urlOpenerService = widget.urlOpenerService ?? createUrlOpenerService();
 
     _todayViewModel = TodayViewModel(
       repository: _repository,
@@ -75,6 +89,15 @@ class _FocusOsAppState extends State<FocusOsApp> {
       },
     );
     _vaultViewModel = VaultViewModel(repository: _repository);
+    _documentsViewModel = DocumentsViewModel(
+      repository: _repository,
+      photoPicker: _photoPickerService,
+      urlOpener: _urlOpenerService,
+      onDocumentsChanged: () {
+        _todayViewModel.loadAll();
+        _approvalsViewModel.load();
+      },
+    );
     _approvalsViewModel = ApprovalsViewModel(
       repository: _repository,
       onPendingCountChanged: (count) => _pendingApprovalsCount.value = count,
@@ -133,6 +156,25 @@ class _FocusOsAppState extends State<FocusOsApp> {
                   builder: (context, state) =>
                       VaultScreen(viewModel: _vaultViewModel),
                 ),
+                GoRoute(
+                  path: '/documents',
+                  builder: (context, state) => DocumentsScreen(
+                    viewModel: _documentsViewModel,
+                    onStartTwoMinFocus: (doc) async {
+                      await _todayViewModel.startFocus(
+                        customTitle: doc.title,
+                        mode: 'body_double',
+                        durationMinutes: 2,
+                        currentStep: doc.firstStep.isNotEmpty
+                            ? doc.firstStep
+                            : 'Open the filed PDF and read the top paragraph.',
+                      );
+                      if (context.mounted) {
+                        context.go('/today');
+                      }
+                    },
+                  ),
+                ),
               ],
             ),
             StatefulShellBranch(
@@ -162,6 +204,7 @@ class _FocusOsAppState extends State<FocusOsApp> {
     _todayViewModel.loadAll();
     _brainDumpViewModel.loadRecent();
     _vaultViewModel.initialize();
+    _documentsViewModel.load();
     _ritualsViewModel.loadAll();
     _approvalsViewModel.load();
   }
@@ -180,6 +223,7 @@ class _FocusOsAppState extends State<FocusOsApp> {
     _todayViewModel.dispose();
     _brainDumpViewModel.dispose();
     _vaultViewModel.dispose();
+    _documentsViewModel.dispose();
     _ritualsViewModel.dispose();
     _approvalsViewModel.dispose();
     _pendingApprovalsCount.dispose();

@@ -6,6 +6,11 @@
       "uri": "focus://briefing/latest"
     },
     {
+      "description": "JSON snapshot of the 10 most recently processed documents.",
+      "name": "resource_recent_documents",
+      "uri": "focus://documents/recent"
+    },
+    {
       "description": "JSON snapshot of Today's completed-only Done List.",
       "name": "resource_done_today",
       "uri": "focus://done/today"
@@ -110,6 +115,22 @@
       }
     },
     {
+      "description": "Retrieve metadata, summary, deadline, and filing paths for one document.",
+      "name": "get_document",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "description": "Return the completed-only Done List for a date (never includes open to-dos).",
       "name": "get_done_list",
       "parameters": {
@@ -146,6 +167,69 @@
               }
             ],
             "default": null
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "description": "Enhance, OCR, triage, and file one or more local image files into a single PDF.",
+      "name": "ingest_document_files",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "bw_mode": {
+            "default": true,
+            "type": "boolean"
+          },
+          "category_override": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "file_paths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title_hint": {
+            "default": "",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_paths"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "List processed documents ordered newest first with optional category filter.",
+      "name": "list_documents",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "limit": {
+            "default": 20,
+            "type": "integer"
           }
         },
         "type": "object"
@@ -500,6 +584,15 @@
         "required": [
           "events"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Scan the configured inbox folder and optional Photos album for new documents.",
+      "name": "sync_document_dropzone",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {},
         "type": "object"
       }
     },

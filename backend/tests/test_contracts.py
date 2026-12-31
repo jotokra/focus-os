@@ -31,6 +31,10 @@ EXPECTED_MCP_TOOLS = {
     "sync_email_messages",
     "get_adhd_tax_report",
     "queue_next_cancellation_draft",
+    "list_documents",
+    "get_document",
+    "ingest_document_files",
+    "sync_document_dropzone",
 }
 
 EXPECTED_MCP_RESOURCES = {
@@ -38,6 +42,7 @@ EXPECTED_MCP_RESOURCES = {
     "focus://done/today",
     "focus://vault/recent",
     "focus://briefing/latest",
+    "focus://documents/recent",
 }
 
 EXPECTED_API_PATHS = {
@@ -76,6 +81,12 @@ EXPECTED_API_PATHS = {
     "/api/v1/rituals/test-notify",
     "/api/v1/emails",
     "/api/v1/emails/sync",
+    "/api/v1/documents",
+    "/api/v1/documents/{doc_id}",
+    "/api/v1/documents/{doc_id}/pdf",
+    "/api/v1/documents/{doc_id}/preview",
+    "/api/v1/documents/ingest",
+    "/api/v1/documents/sync-inbox",
 }
 
 

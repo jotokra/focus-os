@@ -4,10 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'data/repositories/focus_repository.dart';
 import 'data/services/api_client.dart';
 import 'data/services/photo_picker_service.dart';
+import 'data/services/server_config_service.dart';
 import 'data/services/speech_service.dart';
 import 'data/services/url_opener_service.dart';
 import 'ui/core/app_shell.dart';
 import 'ui/core/theme.dart';
+import 'ui/core/widgets/server_settings_dialog.dart';
 import 'ui/features/approvals/view_models/approvals_view_model.dart';
 import 'ui/features/approvals/views/approvals_screen.dart';
 import 'ui/features/brain_dump/view_models/brain_dump_view_model.dart';
@@ -30,6 +32,7 @@ class FocusOsApp extends StatefulWidget {
     this.speechService,
     this.photoPickerService,
     this.urlOpenerService,
+    this.serverConfigService,
     this.initialLocation = '/today',
     this.initialThemeMode = ThemeMode.dark,
   });
@@ -38,6 +41,7 @@ class FocusOsApp extends StatefulWidget {
   final SpeechService? speechService;
   final PhotoPickerService? photoPickerService;
   final UrlOpenerService? urlOpenerService;
+  final ServerConfigService? serverConfigService;
   final String initialLocation;
   final ThemeMode initialThemeMode;
 
@@ -51,6 +55,7 @@ class _FocusOsAppState extends State<FocusOsApp> {
   late final SpeechService _speechService;
   late final PhotoPickerService _photoPickerService;
   late final UrlOpenerService _urlOpenerService;
+  late final ServerConfigService _serverConfigService;
   late final TodayViewModel _todayViewModel;
   late final BrainDumpViewModel _brainDumpViewModel;
   late final VaultViewModel _vaultViewModel;
@@ -61,23 +66,32 @@ class _FocusOsAppState extends State<FocusOsApp> {
   late final GoRouter _router;
 
   late ThemeMode _themeMode;
+  late ServerConfig _serverConfig;
   final ValueNotifier<int> _pendingApprovalsCount = ValueNotifier<int>(0);
 
   @override
   void initState() {
     super.initState();
     _themeMode = widget.initialThemeMode;
+    _serverConfig = ServerConfig(
+      baseUrl: ServerConfig.defaultBaseUrl,
+      themeMode: widget.initialThemeMode,
+    );
+    _serverConfigService =
+        widget.serverConfigService ?? SharedPrefsServerConfigService();
 
     if (widget.repository != null) {
       _repository = widget.repository!;
     } else {
-      _ownedApiClient = ApiClient();
+      _ownedApiClient = ApiClient(baseUrl: _serverConfig.baseUrl);
       _repository = HttpFocusRepository(apiClient: _ownedApiClient!);
     }
     _speechService = widget.speechService ?? createSpeechService();
     _photoPickerService =
         widget.photoPickerService ?? createPhotoPickerService();
-    _urlOpenerService = widget.urlOpenerService ?? createUrlOpenerService();
+    _urlOpenerService =
+        widget.urlOpenerService ??
+        createUrlOpenerService(resolveUrl: _ownedApiClient?.resolveUrl);
 
     _todayViewModel = TodayViewModel(
       repository: _repository,
@@ -136,6 +150,7 @@ class _FocusOsAppState extends State<FocusOsApp> {
                   navigationShell: navigationShell,
                   themeMode: _themeMode,
                   onToggleTheme: _toggleThemeMode,
+                  onOpenServerSettings: () => _openServerSettings(context),
                   pendingApprovalsCount: pendingCount,
                 );
               },
@@ -216,7 +231,35 @@ class _FocusOsAppState extends State<FocusOsApp> {
       ],
     );
 
-    // Kick off initial data fetches cleanly on startup.
+    // Load persisted server/theme config (when running live or explicitly injected).
+    if (widget.repository == null || widget.serverConfigService != null) {
+      _bootstrapWithPersistedConfig();
+    } else {
+      _reloadAllViewModels();
+    }
+  }
+
+  Future<void> _bootstrapWithPersistedConfig() async {
+    try {
+      final loaded = await _serverConfigService.load();
+      if (!mounted) return;
+      _serverConfig = loaded;
+      _repository.configureConnection(
+        baseUrl: loaded.baseUrl,
+        allowSelfSignedLocalTls: loaded.allowSelfSignedLocalTls,
+      );
+      if (widget.repository == null) {
+        setState(() {
+          _themeMode = loaded.themeMode;
+        });
+      }
+    } catch (_) {
+      // Fall back cleanly to default config if preferences are unavailable.
+    }
+    _reloadAllViewModels();
+  }
+
+  void _reloadAllViewModels() {
     _todayViewModel.loadAll();
     _brainDumpViewModel.loadRecent();
     _vaultViewModel.initialize();
@@ -226,12 +269,45 @@ class _FocusOsAppState extends State<FocusOsApp> {
     _approvalsViewModel.load();
   }
 
+  Future<void> _openServerSettings(BuildContext dialogContext) async {
+    final updated = await showDialog<ServerConfig>(
+      context: dialogContext,
+      builder: (_) => ServerSettingsDialog(
+        initialConfig: _serverConfig,
+        onTestConnection: ({required baseUrl, required allowSelfSignedLocalTls}) {
+          return _repository.checkHealth(
+            overrideBaseUrl: baseUrl,
+            overrideAllowSelfSignedLocalTls: allowSelfSignedLocalTls,
+          );
+        },
+      ),
+    );
+    if (updated == null || !mounted) return;
+
+    _serverConfig = updated;
+    _repository.configureConnection(
+      baseUrl: updated.baseUrl,
+      allowSelfSignedLocalTls: updated.allowSelfSignedLocalTls,
+    );
+    try {
+      await _serverConfigService.save(updated);
+    } catch (_) {
+      // Ignore storage persistence failure in ephemeral environments.
+    }
+    _reloadAllViewModels();
+  }
+
   void _toggleThemeMode() {
+    final nextMode = _themeMode == ThemeMode.dark
+        ? ThemeMode.light
+        : ThemeMode.dark;
     setState(() {
-      _themeMode = _themeMode == ThemeMode.dark
-          ? ThemeMode.light
-          : ThemeMode.dark;
+      _themeMode = nextMode;
     });
+    _serverConfig = _serverConfig.copyWith(themeMode: nextMode);
+    if (widget.repository == null || widget.serverConfigService != null) {
+      _serverConfigService.save(_serverConfig).catchError((_) {});
+    }
   }
 
   @override

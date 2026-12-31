@@ -61,8 +61,14 @@ make build-web
 make dev
 ```
 
-Open **`http://127.0.0.1:7892`** in any browser (desktop or mobile).  
-Copy `.env.example` to `.env` if you want to point `FOCUS_VAULT_PATH` at your Obsidian vault, connect a calendar `.ics` feed, or enable an LLM provider.
+Open **`http://127.0.0.1:7892`** in any browser (desktop or mobile), or build native apps directly from the same Flutter codebase:
+
+```bash
+make build-macos    # Native macOS app (frontend/build/macos/Build/Products/Release/)
+make build-android  # Native Android APK (frontend/build/app/outputs/flutter-apk/app-release.apk)
+```
+
+In native apps, tap the **Server Settings** icon in the top bar to point the client at your home server URL (with optional LAN/VPN local-CA HTTPS support) and verify `/healthz` in one tap. Copy `.env.example` to `.env` to configure your Obsidian vault path, calendar `.ics` feed, push nudges, or LLM provider.
 
 ---
 
@@ -124,7 +130,7 @@ flowchart LR
 - [x] **V2 (Shipped):** Built-in agentic ritual scheduler (missed-run catch-up + automatic retry + MCP recovery), 8 AM Morning Briefing, 8 PM Did-Do recap, one-at-a-time ADHD Tax subscription audit → `A4` cancellation drafts, ntfy & Telegram push nudges (plus optional `n8n` webhook compatibility).
 - [x] **V3 (Shipped):** Documents Photo Drop-Zone — snap/upload paper letters → OpenCV shadow-free crisp B&W scan + multi-page searchable OCR PDF → organized `<Year>/<Category>/` filing + plain-language Scary-Letter summary, deadline, 2-min Step 1, Vault note, and low-confidence `A4` review.
 - [x] **V4 (Shipped):** Resale / eBay Photo Drop-Zone — drop item photos → deterministic lighting/white-balance/clarity polish (never redrawing flaws, Before/After preview) → AI/offline listing draft & comps → Vault note → mandatory 1-tap `A4` Approve & Publish via eBay Sell/Inventory REST API (`EBAY_DE` sandbox/prod).
-- [ ] **V5 — Native Packaging:** Native macOS, Windows, Linux, Android, and iOS Flutter builds from the same codebase.
+- [x] **V5 (Shipped):** Native multi-platform Flutter packaging — persistent Server Connection Settings with `/healthz` tester & opt-in LAN/VPN self-signed TLS, cross-platform `file_selector` & `url_launcher`, Apple Privacy Manifests & sandbox entitlements, Android user-CA config, local macOS `.app` & Android `.apk` builds, plus `.github/workflows/release-apps.yml` for Web, Android, macOS, Windows, and Linux artifacts.
 
 ---
 

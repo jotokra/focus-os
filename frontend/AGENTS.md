@@ -8,7 +8,10 @@ Flutter Web PWA (and native-ready) ADHD cockpit client for Focus OS.
 - `lib/app.dart` — Dependency wiring (`ApiClient` → `HttpFocusRepository` → ViewModels), `GoRouter` (`StatefulShellRoute.indexedStack`), and dark/light theme mode toggle.
 - `lib/data/`
   - `models/` — Immutable Dart models matching `backend/src/focus_os/models.py` (`fromJson` / `toJson`).
-  - `services/api_client.dart` — HTTP JSON client defaulting to same-origin `''` on Web, `http://127.0.0.1:7892` on native, or `--dart-define=API_BASE_URL=...`.
+  - `services/api_client.dart` — HTTP JSON + multipart client with runtime `configure(...)` and `checkHealth()` (`/healthz`).
+  - `services/http_client_factory.dart` — Conditional native `IOClient` allowing optional self-signed HTTPS strictly for local/private hosts (`localhost`, `.local`/`.lan`, RFC1918/CGNAT IPs — never public domains).
+  - `services/server_config_service.dart` — Persistent server URL, local-TLS opt-in, and theme mode via `SharedPreferences`.
+  - `services/photo_picker_service.dart` & `url_opener_service.dart` — Cross-platform `file_selector` and `url_launcher` wrappers across Web, macOS, Windows, Linux, Android, and iOS.
   - `services/speech_service.dart` — Conditional import exposing Web Speech API (`dart:js_interop`) on Web and a graceful stub on non-web/tests.
   - `repositories/focus_repository.dart` — Abstract `FocusRepository` interface + `HttpFocusRepository` implementation (cleanly swappable with a fake in tests).
 - `lib/ui/core/`
@@ -30,8 +33,10 @@ Run inside `frontend/`:
 
 ```bash
 flutter analyze              # Static analysis (must pass with 0 issues)
-flutter test                 # Widget + ViewModel tests using FakeFocusRepository
+flutter test                 # Widget + ViewModel + WCAG a11y tests
 flutter build web --release  # Builds frontend/build/web/index.html served by FastAPI
+flutter build macos --release
+flutter build apk --release
 ```
 
 ## See also

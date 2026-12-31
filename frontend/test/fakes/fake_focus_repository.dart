@@ -3,7 +3,27 @@ import 'dart:typed_data';
 import 'package:focus_os_app/data/models/models.dart';
 import 'package:focus_os_app/data/repositories/focus_repository.dart';
 import 'package:focus_os_app/data/services/photo_picker_service.dart';
+import 'package:focus_os_app/data/services/server_config_service.dart';
 import 'package:focus_os_app/data/services/url_opener_service.dart';
+
+class FakeServerConfigService implements ServerConfigService {
+  FakeServerConfigService({ServerConfig? initialConfig})
+    : config =
+          initialConfig ??
+          const ServerConfig(baseUrl: 'http://127.0.0.1:7892');
+
+  ServerConfig config;
+  int saveCount = 0;
+
+  @override
+  Future<ServerConfig> load() async => config;
+
+  @override
+  Future<void> save(ServerConfig next) async {
+    config = next;
+    saveCount++;
+  }
+}
 
 class FakePhotoPickerService implements PhotoPickerService {
   FakePhotoPickerService({List<PickedPhotoFile>? photos})
@@ -95,6 +115,34 @@ class FakeFocusRepository implements FocusRepository {
   final List<DocumentItem> documents;
   final List<ResaleListingItem> ebayListings;
   FocusSession? activeSession;
+
+  String configuredBaseUrl = 'http://127.0.0.1:7892';
+  bool configuredAllowSelfSignedLocalTls = false;
+  int healthCheckCalls = 0;
+
+  @override
+  Future<HealthStatus> checkHealth({
+    String? overrideBaseUrl,
+    bool? overrideAllowSelfSignedLocalTls,
+  }) async {
+    healthCheckCalls++;
+    return const HealthStatus(
+      status: 'ok',
+      version: '0.1.0',
+      dbOk: true,
+      vaultExists: true,
+      vaultIndexedCount: 170,
+    );
+  }
+
+  @override
+  void configureConnection({
+    required String baseUrl,
+    bool allowSelfSignedLocalTls = false,
+  }) {
+    configuredBaseUrl = baseUrl;
+    configuredAllowSelfSignedLocalTls = allowSelfSignedLocalTls;
+  }
 
   int _idCounter = 100;
 

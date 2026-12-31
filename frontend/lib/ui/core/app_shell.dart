@@ -10,12 +10,14 @@ class AppShell extends StatelessWidget {
     required this.navigationShell,
     required this.themeMode,
     required this.onToggleTheme,
+    required this.onOpenServerSettings,
     required this.pendingApprovalsCount,
   });
 
   final StatefulNavigationShell navigationShell;
   final ThemeMode themeMode;
   final VoidCallback onToggleTheme;
+  final VoidCallback onOpenServerSettings;
   final int pendingApprovalsCount;
 
   void _onSelectBranch(int index) {
@@ -107,14 +109,25 @@ class AppShell extends StatelessWidget {
                           alignment: Alignment.bottomCenter,
                           child: Padding(
                             padding: const EdgeInsets.only(bottom: 16),
-                            child: IconButton(
-                              tooltip: themeTooltip,
-                              onPressed: onToggleTheme,
-                              icon: Icon(
-                                isDark
-                                    ? Icons.light_mode_outlined
-                                    : Icons.dark_mode_outlined,
-                              ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  tooltip: 'Server connection settings',
+                                  onPressed: onOpenServerSettings,
+                                  icon: const Icon(Icons.tune_outlined),
+                                ),
+                                const SizedBox(height: 4),
+                                IconButton(
+                                  tooltip: themeTooltip,
+                                  onPressed: onToggleTheme,
+                                  icon: Icon(
+                                    isDark
+                                        ? Icons.light_mode_outlined
+                                        : Icons.dark_mode_outlined,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -185,6 +198,11 @@ class AppShell extends StatelessWidget {
               ],
             ),
             actions: [
+              IconButton(
+                tooltip: 'Server connection settings',
+                onPressed: onOpenServerSettings,
+                icon: const Icon(Icons.tune_outlined),
+              ),
               IconButton(
                 tooltip: themeTooltip,
                 onPressed: onToggleTheme,

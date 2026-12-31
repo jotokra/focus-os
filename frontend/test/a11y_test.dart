@@ -166,4 +166,36 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  for (final themeMode in const [ThemeMode.dark, ThemeMode.light]) {
+    testWidgets(
+      'Server Settings dialog meets WCAG contrast and tap-target guidelines ($themeMode)',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        try {
+          final repo = FakeFocusRepository();
+          await pumpAppWithA11yOptions(
+            tester,
+            repository: repo,
+            route: '/today',
+            themeMode: themeMode,
+          );
+
+          await tester.tap(find.byTooltip('Server connection settings'));
+          await tester.pumpAndSettle();
+          expect(find.text('Server Connection'), findsOneWidget);
+
+          await tester.tap(find.text('Test Connection'));
+          await tester.pumpAndSettle();
+
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        } finally {
+          handle.dispose();
+        }
+      },
+    );
+  }
 }

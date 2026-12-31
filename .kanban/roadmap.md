@@ -18,4 +18,4 @@
 | `p3-02` | 3 (V3) | Frontend | `done` | Flutter `/documents` photo drop-zone & Scary-Letter triage cards (Deadline, 2m Step 1 -> Focus, Open PDF) + WCAG AA tests |
 | `p4-01` | 4 (V4) | Backend | `done` | eBay Photo Drop-Zone: deterministic Before/After photo polisher (flaws preserved), AI/heuristic listing drafter, Vault note, mandatory `A4` approval gate, eBay Sell/Inventory REST API (`EBAY_DE`), 4 MCP tools |
 | `p4-02` | 4 (V4) | Frontend | `done` | Flutter `/ebay` drop-zone & Before/After `A4` Approval Queue UI (editable fields, Save Draft / Approve & Publish / Reject) + WCAG AA tests |
-| `p5-01`..`p5-02` | 5 (V5) | Native | `backlog` | Native Flutter multi-platform packaging (macOS, Windows, Linux, Android, iOS) |
+| `p5-01` | 5 (V5) | Native | `done` | Native 6-platform Flutter packaging: persistent Server Settings + `/healthz` tester + local-CA TLS, `file_selector`/`url_launcher`, macOS/iOS Privacy Manifests & entitlements, Android user-CA config, release `.app`/`.apk`/Web builds & `.github/workflows/release-apps.yml` |

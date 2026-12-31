@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:focus_os_app/app.dart';
 import 'package:focus_os_app/data/models/models.dart';
+import 'package:focus_os_app/data/services/http_client_factory.dart';
 import 'package:focus_os_app/ui/features/today/view_models/today_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +13,7 @@ void main() {
     required FakeFocusRepository repository,
     FakePhotoPickerService? photoPickerService,
     FakeUrlOpenerService? urlOpenerService,
+    FakeServerConfigService? serverConfigService,
     Size surfaceSize = const Size(1280, 800),
     String initialLocation = '/today',
   }) async {
@@ -25,6 +27,7 @@ void main() {
         repository: repository,
         photoPickerService: photoPickerService,
         urlOpenerService: urlOpenerService,
+        serverConfigService: serverConfigService,
         initialLocation: initialLocation,
       ),
     );
@@ -511,6 +514,81 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'Server Settings dialog validates URL, tests connection, saves settings, and reloads',
+    (tester) async {
+      final repo = FakeFocusRepository();
+      final configService = FakeServerConfigService();
+
+      await pumpFocusApp(
+        tester,
+        repository: repo,
+        serverConfigService: configService,
+      );
+
+      // Open Server Settings from AppShell
+      await tester.tap(find.byTooltip('Server connection settings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Server Connection'), findsOneWidget);
+
+      // Invalid URL triggers inline validation error
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Server URL'),
+        'not-a-valid-url',
+      );
+      await tester.tap(find.text('Test Connection'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('URL must start with http:// or https://'),
+        findsOneWidget,
+      );
+
+      // Enter local HTTPS URL, opt into local self-signed TLS, and test connection
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Server URL'),
+        'https://focus.local',
+      );
+      await tester.tap(find.text('Allow local LAN/VPN self-signed HTTPS'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Test Connection'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Connected · v0.1.0 · 170 Vault notes'),
+        findsOneWidget,
+      );
+      expect(repo.healthCheckCalls, 1);
+
+      // Save & Reload persists config and reconfigures repository
+      await tester.tap(find.text('Save & Reload'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Server Connection'), findsNothing);
+      expect(configService.config.baseUrl, 'https://focus.local');
+      expect(configService.config.allowSelfSignedLocalTls, isTrue);
+      expect(repo.configuredBaseUrl, 'https://focus.local');
+      expect(repo.configuredAllowSelfSignedLocalTls, isTrue);
+    },
+  );
+
+  test('isLocalOrPrivateHost allows only local/private hosts and rejects public domains', () {
+    expect(isLocalOrPrivateHost('localhost'), isTrue);
+    expect(isLocalOrPrivateHost('127.0.0.1'), isTrue);
+    expect(isLocalOrPrivateHost('focus.local'), isTrue);
+    expect(isLocalOrPrivateHost('focus.home.lan'), isTrue);
+    expect(isLocalOrPrivateHost('10.0.0.5'), isTrue);
+    expect(isLocalOrPrivateHost('192.168.1.50'), isTrue);
+    expect(isLocalOrPrivateHost('100.64.0.12'), isTrue);
+    expect(isLocalOrPrivateHost('172.16.4.2'), isTrue);
+    expect(isLocalOrPrivateHost('172.31.255.1'), isTrue);
+
+    expect(isLocalOrPrivateHost('example.com'), isFalse);
+    expect(isLocalOrPrivateHost('8.8.8.8'), isFalse);
+    expect(isLocalOrPrivateHost('172.32.0.1'), isFalse);
+    expect(isLocalOrPrivateHost('evil.local.example.com'), isFalse);
+    expect(isLocalOrPrivateHost(''), isFalse);
+  });
 
   test('TodayViewModel formats realistic buffered durations and disposes timer cleanly', () async {
     final repo = FakeFocusRepository();

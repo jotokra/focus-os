@@ -30,6 +30,7 @@ _ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("focus_os.routers.vault", "create_vault_router"),
     ("focus_os.routers.brain_dump", "create_brain_dump_router"),
     ("focus_os.routers.calendar", "create_calendar_router"),
+    ("focus_os.routers.rituals", "create_rituals_router"),
 )
 
 
@@ -88,11 +89,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         db.init_schema()
+        scheduler: Any = None
+        if cfg.scheduler_enabled:
+            try:
+                sched_mod = importlib.import_module("focus_os.services.scheduler")
+                sched_cls = getattr(sched_mod, "RitualScheduler", None)
+                if sched_cls is not None:
+                    scheduler = sched_cls(db, cfg)
+                    scheduler.start()
+                    _app.state.scheduler = scheduler
+            except ModuleNotFoundError:
+                scheduler = None
         async with AsyncExitStack() as stack:
             mcp_lifespan = getattr(mcp_http_app, "lifespan", None)
             if mcp_lifespan is not None:
                 await stack.enter_async_context(mcp_lifespan(mcp_http_app))
-            yield
+            try:
+                yield
+            finally:
+                if scheduler is not None:
+                    await scheduler.stop()
 
     app = FastAPI(
         title="Focus OS API",

@@ -259,8 +259,111 @@ class WorkflowRunOut(BaseModel):
     status: str
     params: dict[str, Any] = Field(default_factory=dict)
     result: dict[str, Any] = Field(default_factory=dict)
+    error_detail: str = ""
+    recovery_hint: str = ""
+    attempt_count: int = 1
     started_at: str
     finished_at: str | None = None
+
+
+RitualKind = Literal["morning_briefing", "evening_done_list", "adhd_tax_audit"]
+EmailFolder = Literal["inbox", "sent"]
+SubscriptionCadence = Literal["monthly", "yearly", "trial", "unknown"]
+SubscriptionConfidence = Literal["verified", "uncertain"]
+SubscriptionStatus = Literal["detected", "queued_cancel", "kept", "cancelled"]
+
+
+class RitualScheduleOut(BaseModel):
+    workflow_name: str
+    display_name: str
+    description: str = ""
+    enabled: bool = True
+    cron_expr: str
+    catchup_window_minutes: int = 180
+    last_slot_key: str | None = None
+    last_run_id: str | None = None
+    last_run_at: str | None = None
+    last_status: str | None = None
+    last_error: str = ""
+    next_run_at: str | None = None
+    updated_at: str
+
+
+class RitualScheduleUpdate(BaseModel):
+    enabled: bool | None = None
+    cron_expr: str | None = None
+    catchup_window_minutes: int | None = Field(default=None, ge=0, le=1440)
+
+
+class BriefingOut(BaseModel):
+    id: str
+    kind: Literal["morning_briefing", "evening_done_list"]
+    date: str
+    headline: str
+    markdown: str
+    payload: dict[str, Any] = Field(default_factory=dict)
+    vault_path: str | None = None
+    degraded_notes: list[str] = Field(default_factory=list)
+    created_at: str
+
+
+class EmailMessageIn(BaseModel):
+    id: str | None = None
+    folder: EmailFolder = "inbox"
+    sender: str = Field(min_length=1, max_length=240)
+    subject: str = Field(min_length=1, max_length=320)
+    snippet: str = ""
+    received_at: str
+    is_unread: bool = False
+
+
+class EmailMessageOut(BaseModel):
+    id: str
+    folder: EmailFolder = "inbox"
+    sender: str
+    subject: str
+    snippet: str = ""
+    received_at: str
+    is_unread: bool = False
+    has_promise: bool = False
+    promise_text: str = ""
+    updated_at: str
+
+
+class EmailSyncRequest(BaseModel):
+    messages: list[EmailMessageIn] = Field(default_factory=list)
+    replace_folder: EmailFolder | None = None
+
+
+class SubscriptionFindingOut(BaseModel):
+    id: str
+    vendor: str
+    amount: float | None = None
+    currency: str = "EUR"
+    cadence: SubscriptionCadence = "monthly"
+    monthly_estimate: float | None = None
+    confidence: SubscriptionConfidence = "verified"
+    evidence_email_id: str | None = None
+    evidence_subject: str = ""
+    status: SubscriptionStatus = "detected"
+    approval_id: str | None = None
+    created_at: str
+    updated_at: str
+
+
+class AdhdTaxReportOut(BaseModel):
+    total_findings: int = 0
+    verified_monthly_total: float = 0.0
+    currency: str = "EUR"
+    uncertain_count: int = 0
+    pending_cancel_count: int = 0
+    findings: list[SubscriptionFindingOut] = Field(default_factory=list)
+
+
+class NotifyResultOut(BaseModel):
+    sent: bool
+    channels: list[str] = Field(default_factory=list)
+    errors: list[str] = Field(default_factory=list)
 
 
 class HealthResponse(BaseModel):

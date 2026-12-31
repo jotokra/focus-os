@@ -10,6 +10,8 @@ import 'ui/features/approvals/view_models/approvals_view_model.dart';
 import 'ui/features/approvals/views/approvals_screen.dart';
 import 'ui/features/brain_dump/view_models/brain_dump_view_model.dart';
 import 'ui/features/brain_dump/views/brain_dump_screen.dart';
+import 'ui/features/rituals/view_models/rituals_view_model.dart';
+import 'ui/features/rituals/views/rituals_screen.dart';
 import 'ui/features/today/view_models/today_view_model.dart';
 import 'ui/features/today/views/today_screen.dart';
 import 'ui/features/vault/view_models/vault_view_model.dart';
@@ -40,6 +42,7 @@ class _FocusOsAppState extends State<FocusOsApp> {
   late final TodayViewModel _todayViewModel;
   late final BrainDumpViewModel _brainDumpViewModel;
   late final VaultViewModel _vaultViewModel;
+  late final RitualsViewModel _ritualsViewModel;
   late final ApprovalsViewModel _approvalsViewModel;
   late final GoRouter _router;
 
@@ -75,6 +78,15 @@ class _FocusOsAppState extends State<FocusOsApp> {
     _approvalsViewModel = ApprovalsViewModel(
       repository: _repository,
       onPendingCountChanged: (count) => _pendingApprovalsCount.value = count,
+    );
+    _ritualsViewModel = RitualsViewModel(
+      repository: _repository,
+      onApprovalsChanged: () {
+        _approvalsViewModel.load();
+      },
+      onBriefingUpdated: () {
+        _todayViewModel.loadAll();
+      },
     );
 
     _router = GoRouter(
@@ -126,6 +138,15 @@ class _FocusOsAppState extends State<FocusOsApp> {
             StatefulShellBranch(
               routes: [
                 GoRoute(
+                  path: '/rituals',
+                  builder: (context, state) =>
+                      RitualsScreen(viewModel: _ritualsViewModel),
+                ),
+              ],
+            ),
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
                   path: '/approvals',
                   builder: (context, state) =>
                       ApprovalsScreen(viewModel: _approvalsViewModel),
@@ -141,6 +162,7 @@ class _FocusOsAppState extends State<FocusOsApp> {
     _todayViewModel.loadAll();
     _brainDumpViewModel.loadRecent();
     _vaultViewModel.initialize();
+    _ritualsViewModel.loadAll();
     _approvalsViewModel.load();
   }
 
@@ -158,6 +180,7 @@ class _FocusOsAppState extends State<FocusOsApp> {
     _todayViewModel.dispose();
     _brainDumpViewModel.dispose();
     _vaultViewModel.dispose();
+    _ritualsViewModel.dispose();
     _approvalsViewModel.dispose();
     _pendingApprovalsCount.dispose();
     _ownedApiClient?.dispose();

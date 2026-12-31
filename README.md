@@ -26,7 +26,7 @@ Most productivity apps punish ADHD brains with endless lists, guilt red badges, 
 3. **Honest Time Buffers** — Every task displays realistic duration (`20m · 15+5m buf`) to fight time blindness.
 4. **Brain Dump → Plan** — Talk or type messy. Focus OS extracts Top 3 + Step 1 and saves your raw dump to your Obsidian `Inbox/`.
 5. **"Did-Do" Done List** — Celebrates *only* what you finished today. **Zero to-dos allowed on this screen.**
-6. **One Shared Brain (Obsidian + Flutter + MCP)** — Plain Markdown notes in your vault + SQLite `FTS5`/semantic search + **14 MCP tools** so every AI agent shares your exact context.
+6. **One Shared Brain (Obsidian + Flutter + MCP)** — Plain Markdown notes in your vault + SQLite `FTS5`/semantic search + **22 MCP tools** so every AI agent shares your exact context.
 
 > **Works 100% offline with zero API keys.** AI triage works right out of the box with a fast local heuristic parser, and upgrades smoothly when you add Gemini or an Anthropic-compatible endpoint.
 
@@ -68,7 +68,7 @@ Copy `.env.example` to `.env` if you want to point `FOCUS_VAULT_PATH` at your Ob
 
 ## Connect Any AI Agent (MCP-First)
 
-Focus OS exposes **14 typed MCP tools** and **3 live `focus://` resources** (`focus://today`, `focus://done/today`, `focus://vault/recent`) over **both** transports:
+Focus OS exposes **22 typed MCP tools** and **4 live `focus://` resources** (`focus://today`, `focus://done/today`, `focus://vault/recent`, `focus://briefing/latest`) over **both** transports:
 
 - **Streamable HTTP (remote devices / LAN / VPN):** `http://127.0.0.1:7892/mcp` *(or `https://focus.local/mcp` behind Caddy)*
 - **Local `stdio` (same machine):**
@@ -85,11 +85,12 @@ Focus OS exposes **14 typed MCP tools** and **3 live `focus://` resources** (`fo
 ```
 
 <details>
-<summary><strong>See all 14 MCP tools</strong></summary>
+<summary><strong>See all 22 MCP tools</strong></summary>
 
-- `get_today_dashboard` · `get_done_list` · `manage_task` · `start_or_checkin_focus`
-- `capture_brain_dump` · `vault_search` · `vault_read_note` · `vault_append_note` · `vault_reindex`
-- `sync_calendar_events` · `list_pending_approvals` · `decide_approval` · `trigger_workflow` · `focus_health`
+- **Core & Dashboard:** `get_today_dashboard` · `get_done_list` · `manage_task` · `start_or_checkin_focus` · `focus_health`
+- **Brain Dump & Vault:** `capture_brain_dump` · `vault_search` · `vault_read_note` · `vault_append_note` · `vault_reindex` · `sync_calendar_events`
+- **Agentic Rituals & ADHD Tax:** `run_ritual` · `list_ritual_schedules` · `update_ritual_schedule` · `list_workflow_runs` · `retry_workflow_run` · `sync_email_messages` · `get_adhd_tax_report` · `queue_next_cancellation_draft`
+- **Safety (`A4`) & Webhooks:** `list_pending_approvals` · `decide_approval` · `trigger_workflow`
 
 Full auto-exported schemas live in [`docs/contracts/mcp-tools.json`](docs/contracts/mcp-tools.json) and [`docs/contracts/openapi.json`](docs/contracts/openapi.json).
 
@@ -117,8 +118,8 @@ flowchart LR
 
 ## Roadmap
 
-- [x] **V1 (Shipped):** Today Dashboard (2-Min Quick Win, Top 3 cap, Calendar Timeline, Pomodoro/Body Double, Did-Do List), Brain Dump → Plan, Hybrid Obsidian Vault Search, 14-tool MCP Server, `A4` Approval Queue, WCAG AA tested Flutter Web PWA.
-- [ ] **V2 — Daily `n8n` Rituals:** 8 AM Morning Briefing, 8 PM Did-Do summary, subscription ("ADHD Tax") audit, mobile push nudges (`ops/n8n/` starter templates included).
+- [x] **V1 (Shipped):** Today Dashboard (2-Min Quick Win, Top 3 cap, Calendar Timeline, Pomodoro/Body Double, Did-Do List), Brain Dump → Plan, Hybrid Obsidian Vault Search, MCP Server, `A4` Approval Queue, WCAG AA tested Flutter Web PWA.
+- [x] **V2 (Shipped):** Built-in agentic ritual scheduler (missed-run catch-up + automatic retry + MCP recovery), 8 AM Morning Briefing, 8 PM Did-Do recap, one-at-a-time ADHD Tax subscription audit → `A4` cancellation drafts, ntfy & Telegram push nudges (plus optional `n8n` webhook compatibility).
 - [ ] **V3 — Documents Photo Drop-Zone:** Snap scary paper mail on your phone → deskewed B&W OCR PDF → organized cloud folder + plain-language deadline & 2-min Step 1 card.
 - [ ] **V4 — Resale / eBay Photo Drop-Zone:** Snap clutter you've meant to sell → clean lighting/crop polish → AI listing draft → 1-tap `A4` Approve & Publish.
 - [ ] **V5 — Native Packaging:** Native macOS, Windows, Linux, Android, and iOS Flutter builds from the same codebase.

@@ -21,6 +21,12 @@ class TodayViewModel extends ChangeNotifier {
   DoneList? _doneList;
   DoneList? get doneList => _doneList;
 
+  BriefingItem? _morningBriefing;
+  BriefingItem? get morningBriefing => _morningBriefing;
+
+  bool _isRefreshingBriefing = false;
+  bool get isRefreshingBriefing => _isRefreshingBriefing;
+
   bool _showDoneList = false;
   bool get showDoneList => _showDoneList;
 
@@ -76,15 +82,41 @@ class TodayViewModel extends ChangeNotifier {
       final results = await Future.wait<dynamic>([
         _repository.fetchTodayDashboard(),
         _repository.fetchDoneList(),
+        _loadLatestMorningBriefingSafe(),
       ]);
       _dashboard = results[0] as TodayDashboard;
       _doneList = results[1] as DoneList;
+      _morningBriefing = results[2] as BriefingItem?;
       onPendingApprovalsChanged?.call(_dashboard!.pendingApprovalsCount);
       _syncTimerFromSession(_dashboard?.activeSession);
     } catch (e) {
       _errorMessage = 'Could not load today\'s cockpit: $e';
     } finally {
       _isLoading = false;
+      _safeNotify();
+    }
+  }
+
+  Future<BriefingItem?> _loadLatestMorningBriefingSafe() async {
+    try {
+      return await _repository.fetchLatestBriefing(kind: 'morning_briefing');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> refreshMorningBriefing() async {
+    _isRefreshingBriefing = true;
+    _errorMessage = null;
+    _safeNotify();
+    try {
+      await _repository.runRitual('morning_briefing');
+      _morningBriefing = await _loadLatestMorningBriefingSafe();
+      _statusBanner = 'Morning Briefing refreshed.';
+    } catch (e) {
+      _errorMessage = 'Could not refresh morning briefing: $e';
+    } finally {
+      _isRefreshingBriefing = false;
       _safeNotify();
     }
   }

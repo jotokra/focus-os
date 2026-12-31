@@ -38,6 +38,19 @@ class Settings(BaseSettings):
     calendar_ics_url: str | None = None
     n8n_base_url: str = "http://127.0.0.1:5678"
     n8n_webhook_secret: str | None = None
+
+    # Phase 2: Built-in agentic scheduler, optional push notifications & IMAP email pull
+    scheduler_enabled: bool = True
+    scheduler_poll_seconds: float = 30.0
+    ntfy_url: str | None = None
+    ntfy_token: str | None = None
+    telegram_bot_token: str | None = None
+    telegram_chat_id: str | None = None
+    imap_host: str | None = None
+    imap_port: int = 993
+    imap_user: str | None = None
+    imap_password: str | None = None
+
     cors_origins: list[str] = Field(
         default_factory=lambda: [
             "http://127.0.0.1:7892",

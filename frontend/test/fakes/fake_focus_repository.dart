@@ -10,6 +10,10 @@ class FakeFocusRepository implements FocusRepository {
     List<VaultSearchHit>? initialVaultHits,
     Map<String, VaultNote>? initialVaultNotes,
     List<ApprovalItem>? initialApprovals,
+    List<RitualScheduleItem>? initialSchedules,
+    List<WorkflowRunItem>? initialRuns,
+    List<BriefingItem>? initialBriefings,
+    List<SubscriptionFindingItem>? initialSubscriptions,
   }) : tasks = List<TaskItem>.from(initialTasks ?? _defaultTasks),
        calendar = List<CalendarEvent>.from(initialCalendar ?? _defaultCalendar),
        doneItems = List<DoneItem>.from(initialDoneItems ?? const []),
@@ -22,6 +26,16 @@ class FakeFocusRepository implements FocusRepository {
        ),
        approvals = List<ApprovalItem>.from(
          initialApprovals ?? _defaultApprovals,
+       ),
+       schedules = List<RitualScheduleItem>.from(
+         initialSchedules ?? _defaultSchedules,
+       ),
+       runs = List<WorkflowRunItem>.from(initialRuns ?? _defaultRuns),
+       briefings = List<BriefingItem>.from(
+         initialBriefings ?? _defaultBriefings,
+       ),
+       subscriptions = List<SubscriptionFindingItem>.from(
+         initialSubscriptions ?? _defaultSubscriptions,
        );
 
   final List<TaskItem> tasks;
@@ -31,6 +45,10 @@ class FakeFocusRepository implements FocusRepository {
   final List<VaultSearchHit> vaultHits;
   final Map<String, VaultNote> vaultNotes;
   final List<ApprovalItem> approvals;
+  final List<RitualScheduleItem> schedules;
+  final List<WorkflowRunItem> runs;
+  final List<BriefingItem> briefings;
+  final List<SubscriptionFindingItem> subscriptions;
   FocusSession? activeSession;
 
   int _idCounter = 100;
@@ -170,6 +188,111 @@ class FakeFocusRepository implements FocusRepository {
       status: 'pending',
       payload: {'to': 'support@example.com', 'monthly_saving_eur': 14.99},
       createdAt: '2026-12-30T09:15:00Z',
+    ),
+  ];
+
+  static final List<RitualScheduleItem> _defaultSchedules = [
+    const RitualScheduleItem(
+      workflowName: 'morning_briefing',
+      displayName: 'Morning Briefing',
+      description: 'Calendar, Top 3 priorities, and open promises at 08:00.',
+      enabled: true,
+      cronExpr: '0 8 * * 1-5',
+      lastRunId: 'run-1',
+      lastRunAt: '2026-12-30T08:00:00Z',
+      lastStatus: 'completed',
+    ),
+    const RitualScheduleItem(
+      workflowName: 'evening_done_list',
+      displayName: 'Evening Did-Do List',
+      description: 'Celebrates completed wins and appends to Daily Vault note.',
+      enabled: true,
+      cronExpr: '0 20 * * *',
+      lastRunId: 'run-2',
+      lastRunAt: '2026-12-29T20:00:00Z',
+      lastStatus: 'degraded',
+      lastError: 'Sent-mail cache was empty during digest.',
+    ),
+    const RitualScheduleItem(
+      workflowName: 'adhd_tax_audit',
+      displayName: 'ADHD Tax Subscription Audit',
+      description: 'Scans synced email invoices for forgotten subscriptions.',
+      enabled: true,
+      cronExpr: '0 10 * * 0',
+      lastRunId: 'run-3',
+      lastRunAt: '2026-12-27T10:00:00Z',
+      lastStatus: 'completed',
+    ),
+  ];
+
+  static final List<WorkflowRunItem> _defaultRuns = [
+    const WorkflowRunItem(
+      id: 'run-1',
+      workflowName: 'morning_briefing',
+      triggerSource: 'scheduler',
+      status: 'completed',
+      startedAt: '2026-12-30T08:00:00Z',
+      finishedAt: '2026-12-30T08:00:04Z',
+    ),
+    const WorkflowRunItem(
+      id: 'run-2',
+      workflowName: 'evening_done_list',
+      triggerSource: 'scheduler',
+      status: 'degraded',
+      errorDetail: 'Sent-mail cache was empty during digest.',
+      recoveryHint: 'Sync recent emails or tap Retry to rebuild the digest.',
+      startedAt: '2026-12-29T20:00:00Z',
+      finishedAt: '2026-12-29T20:00:03Z',
+    ),
+  ];
+
+  static final List<BriefingItem> _defaultBriefings = [
+    const BriefingItem(
+      id: 'br-1',
+      kind: 'morning_briefing',
+      date: '2026-12-30',
+      headline: '2 meetings today · Top 3 ready · 1 quick win queued',
+      markdown:
+          '- **Quick Win**: Reply to dentist confirmation text (2m)\n'
+          '- **Calendar**: Architecture Sync at 10:00\n'
+          '- **Open Promise**: Send invoice draft before 16:00',
+      vaultPath: 'Daily/2026-12-30.md',
+      degradedNotes: ['Email cache stale (>24h)'],
+      createdAt: '2026-12-30T08:00:04Z',
+    ),
+    const BriefingItem(
+      id: 'br-2',
+      kind: 'evening_done_list',
+      date: '2026-12-29',
+      headline: '4 wins logged yesterday — zero guilt',
+      markdown: '- Finished Focus OS dashboard tests\n- Shipped Vault search',
+      vaultPath: 'Daily/2026-12-29.md',
+      createdAt: '2026-12-29T20:00:03Z',
+    ),
+  ];
+
+  static final List<SubscriptionFindingItem> _defaultSubscriptions = [
+    const SubscriptionFindingItem(
+      id: 'sub-1',
+      vendor: 'CloudStream Plus',
+      amount: 14.99,
+      currency: 'EUR',
+      cadence: 'monthly',
+      monthlyEstimate: 14.99,
+      confidence: 'verified',
+      evidenceSubject: 'Your monthly CloudStream Plus invoice (€14.99)',
+      status: 'detected',
+    ),
+    const SubscriptionFindingItem(
+      id: 'sub-2',
+      vendor: 'Trial Magazine Club',
+      amount: null,
+      currency: 'EUR',
+      cadence: 'trial',
+      monthlyEstimate: null,
+      confidence: 'uncertain',
+      evidenceSubject: 'Your free trial renews next week',
+      status: 'detected',
     ),
   ];
 
@@ -472,5 +595,177 @@ class FakeFocusRepository implements FocusRepository {
     );
     approvals[idx] = updated;
     return updated;
+  }
+
+  @override
+  Future<List<RitualScheduleItem>> fetchRitualSchedules() async {
+    return List<RitualScheduleItem>.unmodifiable(schedules);
+  }
+
+  @override
+  Future<RitualScheduleItem> updateRitualSchedule(
+    String workflowName,
+    RitualScheduleUpdateRequest request,
+  ) async {
+    final idx = schedules.indexWhere((s) => s.workflowName == workflowName);
+    final updated = schedules[idx].copyWith(
+      enabled: request.enabled,
+      cronExpr: request.cronExpr,
+      catchupWindowMinutes: request.catchupWindowMinutes,
+    );
+    schedules[idx] = updated;
+    return updated;
+  }
+
+  @override
+  Future<WorkflowRunItem> runRitual(String workflowName) async {
+    final run = WorkflowRunItem(
+      id: 'run-${++_idCounter}',
+      workflowName: workflowName,
+      triggerSource: 'manual',
+      status: 'completed',
+      startedAt: '2026-12-30T12:05:00Z',
+      finishedAt: '2026-12-30T12:05:02Z',
+    );
+    runs.insert(0, run);
+    final idx = schedules.indexWhere((s) => s.workflowName == workflowName);
+    if (idx != -1) {
+      schedules[idx] = schedules[idx].copyWith(
+        lastRunId: run.id,
+        lastRunAt: run.finishedAt,
+        lastStatus: 'completed',
+        lastError: '',
+      );
+    }
+    if (workflowName == 'morning_briefing') {
+      briefings.insert(
+        0,
+        BriefingItem(
+          id: 'br-${++_idCounter}',
+          kind: 'morning_briefing',
+          date: '2026-12-30',
+          headline: 'Refreshed: 2 meetings · Top 3 clear · ready to start',
+          markdown: '- **Quick Win**: Reply to dentist confirmation text (2m)',
+          vaultPath: 'Daily/2026-12-30.md',
+          createdAt: '2026-12-30T12:05:02Z',
+        ),
+      );
+    }
+    return run;
+  }
+
+  @override
+  Future<List<WorkflowRunItem>> fetchRitualRuns({int limit = 15}) async {
+    return List<WorkflowRunItem>.unmodifiable(runs.take(limit));
+  }
+
+  @override
+  Future<WorkflowRunItem> retryRitualRun(String runId) async {
+    final existing = runs.firstWhere((r) => r.id == runId);
+    final retried = WorkflowRunItem(
+      id: 'run-${++_idCounter}',
+      workflowName: existing.workflowName,
+      triggerSource: 'retry',
+      status: 'completed',
+      attemptCount: existing.attemptCount + 1,
+      startedAt: '2026-12-30T12:10:00Z',
+      finishedAt: '2026-12-30T12:10:02Z',
+    );
+    runs.insert(0, retried);
+    final idx = schedules.indexWhere(
+      (s) => s.workflowName == existing.workflowName,
+    );
+    if (idx != -1) {
+      schedules[idx] = schedules[idx].copyWith(
+        lastRunId: retried.id,
+        lastRunAt: retried.finishedAt,
+        lastStatus: 'completed',
+        lastError: '',
+      );
+    }
+    return retried;
+  }
+
+  @override
+  Future<BriefingItem?> fetchLatestBriefing({
+    String kind = 'morning_briefing',
+  }) async {
+    for (final b in briefings) {
+      if (b.kind == kind) return b;
+    }
+    return null;
+  }
+
+  @override
+  Future<List<BriefingItem>> fetchBriefings({int limit = 8}) async {
+    return List<BriefingItem>.unmodifiable(briefings.take(limit));
+  }
+
+  @override
+  Future<AdhdTaxReport> fetchAdhdTaxReport() async {
+    var verifiedTotal = 0.0;
+    var uncertainCount = 0;
+    var pendingCancel = 0;
+    for (final f in subscriptions) {
+      if (f.status == 'kept' || f.status == 'cancelled') continue;
+      if (f.isVerified && f.monthlyEstimate != null) {
+        verifiedTotal += f.monthlyEstimate!;
+      } else if (!f.isVerified) {
+        uncertainCount++;
+      }
+      if (f.status == 'queued_cancel') {
+        pendingCancel++;
+      }
+    }
+    return AdhdTaxReport(
+      totalFindings: subscriptions.length,
+      verifiedMonthlyTotal: verifiedTotal,
+      currency: 'EUR',
+      uncertainCount: uncertainCount,
+      pendingCancelCount: pendingCancel,
+      findings: List<SubscriptionFindingItem>.unmodifiable(subscriptions),
+    );
+  }
+
+  @override
+  Future<ApprovalItem?> queueNextAdhdTaxCancellation() async {
+    final idx = subscriptions.indexWhere((f) => f.isDetected);
+    if (idx == -1) return null;
+    final finding = subscriptions[idx];
+    final approval = ApprovalItem(
+      id: 'apr-${++_idCounter}',
+      kind: 'email_cancel',
+      title: 'Cancel ${finding.vendor}',
+      summary: 'Draft cancellation email ready for 1-tap A4 review.',
+      status: 'pending',
+      payload: {
+        'vendor': finding.vendor,
+        'monthly_estimate': finding.monthlyEstimate ?? 'uncertain',
+      },
+      createdAt: '2026-12-30T12:15:00Z',
+    );
+    approvals.insert(0, approval);
+    subscriptions[idx] = finding.copyWith(
+      status: 'queued_cancel',
+      approvalId: approval.id,
+    );
+    return approval;
+  }
+
+  @override
+  Future<SubscriptionFindingItem> keepSubscription(String findingId) async {
+    final idx = subscriptions.indexWhere((f) => f.id == findingId);
+    final updated = subscriptions[idx].copyWith(status: 'kept');
+    subscriptions[idx] = updated;
+    return updated;
+  }
+
+  @override
+  Future<NotifyResultItem> sendTestNotification() async {
+    return const NotifyResultItem(
+      sent: true,
+      channels: ['ntfy'],
+      errors: [],
+    );
   }
 }

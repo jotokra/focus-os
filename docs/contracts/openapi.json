@@ -1,6 +1,44 @@
 {
   "components": {
     "schemas": {
+      "AdhdTaxReportOut": {
+        "properties": {
+          "currency": {
+            "default": "EUR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionFindingOut"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "pending_cancel_count": {
+            "default": 0,
+            "title": "Pending Cancel Count",
+            "type": "integer"
+          },
+          "total_findings": {
+            "default": 0,
+            "title": "Total Findings",
+            "type": "integer"
+          },
+          "uncertain_count": {
+            "default": 0,
+            "title": "Uncertain Count",
+            "type": "integer"
+          },
+          "verified_monthly_total": {
+            "default": 0.0,
+            "title": "Verified Monthly Total",
+            "type": "number"
+          }
+        },
+        "title": "AdhdTaxReportOut",
+        "type": "object"
+      },
       "ApprovalCreate": {
         "properties": {
           "kind": {
@@ -278,6 +316,71 @@
         "title": "BrainDumpOut",
         "type": "object"
       },
+      "BriefingOut": {
+        "properties": {
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "degraded_notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Degraded Notes",
+            "type": "array"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "morning_briefing",
+              "evening_done_list"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "markdown": {
+            "title": "Markdown",
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "vault_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vault Path"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "date",
+          "headline",
+          "markdown",
+          "created_at"
+        ],
+        "title": "BriefingOut",
+        "type": "object"
+      },
       "CalendarEventIn": {
         "properties": {
           "all_day": {
@@ -517,6 +620,153 @@
           "count"
         ],
         "title": "DoneListResponse",
+        "type": "object"
+      },
+      "EmailMessageIn": {
+        "properties": {
+          "folder": {
+            "default": "inbox",
+            "enum": [
+              "inbox",
+              "sent"
+            ],
+            "title": "Folder",
+            "type": "string"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "is_unread": {
+            "default": false,
+            "title": "Is Unread",
+            "type": "boolean"
+          },
+          "received_at": {
+            "title": "Received At",
+            "type": "string"
+          },
+          "sender": {
+            "maxLength": 240,
+            "minLength": 1,
+            "title": "Sender",
+            "type": "string"
+          },
+          "snippet": {
+            "default": "",
+            "title": "Snippet",
+            "type": "string"
+          },
+          "subject": {
+            "maxLength": 320,
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sender",
+          "subject",
+          "received_at"
+        ],
+        "title": "EmailMessageIn",
+        "type": "object"
+      },
+      "EmailMessageOut": {
+        "properties": {
+          "folder": {
+            "default": "inbox",
+            "enum": [
+              "inbox",
+              "sent"
+            ],
+            "title": "Folder",
+            "type": "string"
+          },
+          "has_promise": {
+            "default": false,
+            "title": "Has Promise",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_unread": {
+            "default": false,
+            "title": "Is Unread",
+            "type": "boolean"
+          },
+          "promise_text": {
+            "default": "",
+            "title": "Promise Text",
+            "type": "string"
+          },
+          "received_at": {
+            "title": "Received At",
+            "type": "string"
+          },
+          "sender": {
+            "title": "Sender",
+            "type": "string"
+          },
+          "snippet": {
+            "default": "",
+            "title": "Snippet",
+            "type": "string"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sender",
+          "subject",
+          "received_at",
+          "updated_at"
+        ],
+        "title": "EmailMessageOut",
+        "type": "object"
+      },
+      "EmailSyncRequest": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/EmailMessageIn"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "replace_folder": {
+            "anyOf": [
+              {
+                "enum": [
+                  "inbox",
+                  "sent"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replace Folder"
+          }
+        },
+        "title": "EmailSyncRequest",
         "type": "object"
       },
       "FocusCheckin": {
@@ -768,6 +1018,290 @@
           "vault_indexed_count"
         ],
         "title": "HealthResponse",
+        "type": "object"
+      },
+      "NotifyResultOut": {
+        "properties": {
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Channels",
+            "type": "array"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "sent": {
+            "title": "Sent",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sent"
+        ],
+        "title": "NotifyResultOut",
+        "type": "object"
+      },
+      "RitualScheduleOut": {
+        "properties": {
+          "catchup_window_minutes": {
+            "default": 180,
+            "title": "Catchup Window Minutes",
+            "type": "integer"
+          },
+          "cron_expr": {
+            "title": "Cron Expr",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "enabled": {
+            "default": true,
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "last_error": {
+            "default": "",
+            "title": "Last Error",
+            "type": "string"
+          },
+          "last_run_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run At"
+          },
+          "last_run_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Run Id"
+          },
+          "last_slot_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Slot Key"
+          },
+          "last_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Status"
+          },
+          "next_run_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Run At"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "workflow_name": {
+            "title": "Workflow Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow_name",
+          "display_name",
+          "cron_expr",
+          "updated_at"
+        ],
+        "title": "RitualScheduleOut",
+        "type": "object"
+      },
+      "RitualScheduleUpdate": {
+        "properties": {
+          "catchup_window_minutes": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catchup Window Minutes"
+          },
+          "cron_expr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cron Expr"
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enabled"
+          }
+        },
+        "title": "RitualScheduleUpdate",
+        "type": "object"
+      },
+      "SubscriptionFindingOut": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Id"
+          },
+          "cadence": {
+            "default": "monthly",
+            "enum": [
+              "monthly",
+              "yearly",
+              "trial",
+              "unknown"
+            ],
+            "title": "Cadence",
+            "type": "string"
+          },
+          "confidence": {
+            "default": "verified",
+            "enum": [
+              "verified",
+              "uncertain"
+            ],
+            "title": "Confidence",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "default": "EUR",
+            "title": "Currency",
+            "type": "string"
+          },
+          "evidence_email_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Email Id"
+          },
+          "evidence_subject": {
+            "default": "",
+            "title": "Evidence Subject",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "monthly_estimate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Estimate"
+          },
+          "status": {
+            "default": "detected",
+            "enum": [
+              "detected",
+              "queued_cancel",
+              "kept",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          },
+          "vendor": {
+            "title": "Vendor",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "vendor",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SubscriptionFindingOut",
         "type": "object"
       },
       "TaskCreate": {
@@ -1409,6 +1943,16 @@
       },
       "WorkflowRunOut": {
         "properties": {
+          "attempt_count": {
+            "default": 1,
+            "title": "Attempt Count",
+            "type": "integer"
+          },
+          "error_detail": {
+            "default": "",
+            "title": "Error Detail",
+            "type": "string"
+          },
           "finished_at": {
             "anyOf": [
               {
@@ -1428,6 +1972,11 @@
             "additionalProperties": true,
             "title": "Params",
             "type": "object"
+          },
+          "recovery_hint": {
+            "default": "",
+            "title": "Recovery Hint",
+            "type": "string"
           },
           "result": {
             "additionalProperties": true,
@@ -1989,6 +2538,579 @@
         "summary": "Get Today",
         "tags": [
           "dashboard"
+        ]
+      }
+    },
+    "/api/v1/emails": {
+      "get": {
+        "operationId": "get_emails_api_v1_emails_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "folder",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "inbox",
+                    "sent"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Folder"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmailMessageOut"
+                  },
+                  "title": "Response Get Emails Api V1 Emails Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Emails",
+        "tags": [
+          "rituals"
+        ]
+      }
+    },
+    "/api/v1/emails/sync": {
+      "post": {
+        "operationId": "post_sync_emails_api_v1_emails_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Post Sync Emails Api V1 Emails Sync Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Sync Emails",
+        "tags": [
+          "rituals"
+        ]
+      }
+    },
+    "/api/v1/rituals/adhd-tax": {
+      "get": {
+        "operationId": "get_tax_report_api_v1_rituals_adhd_tax_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdhdTaxReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Tax Report",
+        "tags": [
+          "rituals"
+        ]
+      }
+    },
+    "/api/v1/rituals/adhd-tax/queue-next": {
+      "post": {
+        "operationId": "post_queue_next_api_v1_rituals_adhd_tax_queue_next_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ApprovalOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Post Queue Next Api V1 Rituals Adhd Tax Queue Next Post"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Post Queue Next",
+        "tags": [
+          "rituals"
+        ]
+      }
+    },
+    "/api/v1/rituals/adhd-tax/{finding_id}/keep": {
+      "post": {
+        "operationId": "post_keep_finding_api_v1_rituals_adhd_tax__finding_id__keep_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "finding_id",
+            "required": true,
+            "schema": {
+              "title": "Finding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionFindingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Keep Finding",
+        "tags": [
+          "rituals"
+        ]
+      }
+    },
+    "/api/v1/rituals/briefings": {
+      "get": {
+        "operationId": "get_briefings_api_v1_rituals_briefings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BriefingOut"
+                  },
+                  "title": "Response Get Briefings Api V1 Rituals Briefings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Briefings",
+        "tags": [
+          "rituals"
+        ]
+      }
+    },
+    "/api/v1/rituals/briefings/latest": {
+      "get": {
+        "operationId": "get_latest_api_v1_rituals_briefings_latest_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "morning_briefing",
+              "enum": [
+                "morning_briefing",
+                "evening_done_list"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/BriefingOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Latest Api V1 Rituals Briefings Latest Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Latest",
+        "tags": [
+          "rituals"
+        ]
+      }
+    },
+    "/api/v1/rituals/run/{workflow_name}": {
+      "post": {
+        "operationId": "post_run_ritual_api_v1_rituals_run__workflow_name__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_name",
+            "required": true,
+            "schema": {
+              "title": "Workflow Name",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Params"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Run Ritual",
+        "tags": [
+          "rituals"
+        ]
+      }
+    },
+    "/api/v1/rituals/runs": {
+      "get": {
+        "operationId": "get_runs_api_v1_rituals_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkflowRunOut"
+                  },
+                  "title": "Response Get Runs Api V1 Rituals Runs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Runs",
+        "tags": [
+          "rituals"
+        ]
+      }
+    },
+    "/api/v1/rituals/runs/{run_id}/retry": {
+      "post": {
+        "operationId": "post_retry_run_api_v1_rituals_runs__run_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkflowRunOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Retry Run",
+        "tags": [
+          "rituals"
+        ]
+      }
+    },
+    "/api/v1/rituals/schedules": {
+      "get": {
+        "operationId": "get_schedules_api_v1_rituals_schedules_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RitualScheduleOut"
+                  },
+                  "title": "Response Get Schedules Api V1 Rituals Schedules Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Schedules",
+        "tags": [
+          "rituals"
+        ]
+      }
+    },
+    "/api/v1/rituals/schedules/{workflow_name}": {
+      "patch": {
+        "operationId": "patch_schedule_api_v1_rituals_schedules__workflow_name__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workflow_name",
+            "required": true,
+            "schema": {
+              "title": "Workflow Name",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RitualScheduleUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RitualScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Patch Schedule",
+        "tags": [
+          "rituals"
+        ]
+      }
+    },
+    "/api/v1/rituals/test-notify": {
+      "post": {
+        "operationId": "post_test_notify_api_v1_rituals_test_notify_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotifyResultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Post Test Notify",
+        "tags": [
+          "rituals"
         ]
       }
     },

@@ -37,7 +37,13 @@ void main() {
   }
 
   for (final themeMode in const [ThemeMode.dark, ThemeMode.light]) {
-    for (final route in const ['/today', '/dump', '/vault', '/approvals']) {
+    for (final route in const [
+      '/today',
+      '/dump',
+      '/vault',
+      '/rituals',
+      '/approvals',
+    ]) {
       testWidgets(
         'WCAG contrast, tap target, and labeled target guidelines pass on $route ($themeMode)',
         (tester) async {
@@ -90,14 +96,20 @@ void main() {
   );
 
   testWidgets(
-    'All 4 screens render cleanly at 200% text scale and reduced motion without overflow',
+    'All 5 screens render cleanly at 200% text scale and reduced motion without overflow',
     (tester) async {
       for (final size in const [
         Size(1280, 900),
         Size(390, 844),
         Size(320, 740),
       ]) {
-        for (final route in const ['/today', '/dump', '/vault', '/approvals']) {
+        for (final route in const [
+          '/today',
+          '/dump',
+          '/vault',
+          '/rituals',
+          '/approvals',
+        ]) {
           final repo = FakeFocusRepository();
           await pumpAppWithA11yOptions(
             tester,

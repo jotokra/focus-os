@@ -135,6 +135,11 @@ class AppShell extends StatelessWidget {
                           selectedIcon: Icon(Icons.auto_stories_rounded),
                           label: Text('Vault'),
                         ),
+                        const NavigationRailDestination(
+                          icon: Icon(Icons.auto_awesome_outlined),
+                          selectedIcon: Icon(Icons.auto_awesome),
+                          label: Text('Rituals'),
+                        ),
                         NavigationRailDestination(
                           icon: _approvalsIcon(selected: false),
                           selectedIcon: _approvalsIcon(selected: true),
@@ -213,6 +218,11 @@ class AppShell extends StatelessWidget {
                   icon: Icon(Icons.auto_stories_outlined),
                   selectedIcon: Icon(Icons.auto_stories_rounded),
                   label: 'Vault',
+                ),
+                const NavigationDestination(
+                  icon: Icon(Icons.auto_awesome_outlined),
+                  selectedIcon: Icon(Icons.auto_awesome),
+                  label: 'Rituals',
                 ),
                 NavigationDestination(
                   icon: _approvalsIcon(selected: false),

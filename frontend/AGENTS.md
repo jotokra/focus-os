@@ -15,11 +15,12 @@ Flutter Web PWA (and native-ready) ADHD cockpit client for Focus OS.
   - `theme.dart` — Calm ADHD design tokens (`FocusColors` extension, soft charcoal-sage dark default + warm ivory light theme, 16px radii, 48x48dp tap targets).
   - `app_shell.dart` — Responsive shell (`NavigationRail` at `>= 840px`, bottom `NavigationBar` on mobile, `maxWidth: 1040` centered content).
   - `widgets/` — `CalmCard`, `TimeChip` (honest buffered durations), `AnimatedCheckButton`.
-- `lib/ui/features/`
-  - `today/` — Quick Win hero card, Top 3 priorities (max 3), Visual Calendar Timeline, Pomodoro / Body-Double Timer with check-in bar, and Did-Do List toggle (never shows pending to-dos).
-  - `brain_dump/` — Frictionless capture canvas, voice dictation toggle, triaged plan preview, and recent dumps.
-  - `vault/` — Hybrid/Exact/Semantic search over `~/Vault/`, reindex trigger, clean note reader, and Append Note dialog.
-  - `approvals/` — `A4` Human-in-the-Loop approval queue with payload previews and 1-tap Approve/Reject.
+  - `lib/ui/features/`
+    - `today/` — Collapsible Morning Briefing banner, Quick Win hero card, Top 3 priorities (max 3), Visual Calendar Timeline, Pomodoro / Body-Double Timer with check-in bar, and Did-Do List toggle (never shows pending to-dos).
+    - `brain_dump/` — Frictionless capture canvas, voice dictation toggle, triaged plan preview, and recent dumps.
+    - `vault/` — Hybrid/Exact/Semantic search over `~/Vault/`, reindex trigger, clean note reader, and Append Note dialog.
+    - `rituals/` — Scheduled agentic rituals (Morning Briefing, Evening Did-Do List, ADHD Tax Audit) with enable switches, Run Now, degraded/failed Retry, one-at-a-time ADHD Tax cancellation drafting into A4, briefing history, and Test Push nudges.
+    - `approvals/` — `A4` Human-in-the-Loop approval queue with payload previews and 1-tap Approve/Reject.
 
 ## Verification Commands
 

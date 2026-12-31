@@ -21,6 +21,7 @@ class _TodayScreenState extends State<TodayScreen> {
   final TextEditingController _checkinController = TextEditingController();
   final TextEditingController _nextStepController = TextEditingController();
   String? _checkinError;
+  bool _briefingExpanded = false;
 
   @override
   void dispose() {
@@ -348,6 +349,13 @@ class _TodayScreenState extends State<TodayScreen> {
                     onSubmitCheckin: _handleCheckin,
                     onFinishSession: _openFinishSessionDialog,
                     onAddTask: _openAddTaskDialog,
+                    morningBriefing: vm.morningBriefing,
+                    briefingExpanded: _briefingExpanded,
+                    isRefreshingBriefing: vm.isRefreshingBriefing,
+                    onToggleBriefingExpanded: () => setState(
+                      () => _briefingExpanded = !_briefingExpanded,
+                    ),
+                    onRefreshBriefing: vm.refreshMorningBriefing,
                   ),
               ],
             ),
@@ -513,6 +521,11 @@ class _FocusCockpitBody extends StatelessWidget {
     required this.onSubmitCheckin,
     required this.onFinishSession,
     required this.onAddTask,
+    required this.morningBriefing,
+    required this.briefingExpanded,
+    required this.isRefreshingBriefing,
+    required this.onToggleBriefingExpanded,
+    required this.onRefreshBriefing,
   });
 
   final TodayViewModel viewModel;
@@ -524,6 +537,11 @@ class _FocusCockpitBody extends StatelessWidget {
   final VoidCallback onSubmitCheckin;
   final Future<void> Function(FocusSession session) onFinishSession;
   final VoidCallback onAddTask;
+  final BriefingItem? morningBriefing;
+  final bool briefingExpanded;
+  final bool isRefreshingBriefing;
+  final VoidCallback onToggleBriefingExpanded;
+  final VoidCallback onRefreshBriefing;
 
   @override
   Widget build(BuildContext context) {
@@ -536,6 +554,16 @@ class _FocusCockpitBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (morningBriefing != null) ...[
+          _MorningBriefingBanner(
+            briefing: morningBriefing!,
+            expanded: briefingExpanded,
+            isRefreshing: isRefreshingBriefing,
+            onToggleExpanded: onToggleBriefingExpanded,
+            onRefresh: onRefreshBriefing,
+          ),
+          const SizedBox(height: 16),
+        ],
         if (activeSession != null && activeSession.isActive) ...[
           _ActiveTimerCard(
             session: activeSession,
@@ -624,6 +652,152 @@ class _FocusCockpitBody extends StatelessWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+class _MorningBriefingBanner extends StatelessWidget {
+  const _MorningBriefingBanner({
+    required this.briefing,
+    required this.expanded,
+    required this.isRefreshing,
+    required this.onToggleExpanded,
+    required this.onRefresh,
+  });
+
+  final BriefingItem briefing;
+  final bool expanded;
+  final bool isRefreshing;
+  final VoidCallback onToggleExpanded;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.focusColors;
+    final textTheme = Theme.of(context).textTheme;
+    final primary = Theme.of(context).colorScheme.primary;
+
+    return CalmCard(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      borderColor: tokens.subtleBorder,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(
+                    Icons.wb_twilight_rounded,
+                    size: 20,
+                    color: primary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Morning Briefing',
+                        style: textTheme.labelLarge?.copyWith(
+                          color: primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(briefing.headline, style: textTheme.titleSmall),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: expanded
+                    ? 'Collapse morning briefing'
+                    : 'Expand morning briefing',
+                onPressed: onToggleExpanded,
+                icon: Icon(
+                  expanded
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
+                ),
+              ),
+            ],
+          ),
+          if (expanded) ...[
+            const SizedBox(height: 10),
+            const Divider(),
+            const SizedBox(height: 10),
+            if (briefing.degradedNotes.isNotEmpty) ...[
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final note in briefing.degradedNotes)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tokens.warningSurface,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: tokens.warningAccent),
+                      ),
+                      child: Text(
+                        note,
+                        style: textTheme.labelSmall?.copyWith(
+                          color: tokens.warningAccent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+            ],
+            SelectableText(briefing.markdown, style: textTheme.bodyMedium),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: isRefreshing ? null : onRefresh,
+                  icon: isRefreshing
+                      ? const CalmLoadingIndicator(
+                          label: 'Refreshing morning briefing',
+                          compact: true,
+                        )
+                      : const Icon(Icons.refresh_rounded, size: 18),
+                  label: Semantics(
+                    label: 'Refresh Morning Briefing',
+                    excludeSemantics: true,
+                    child: Text(
+                      isRefreshing ? 'Refreshing…' : 'Refresh Briefing',
+                    ),
+                  ),
+                ),
+                if (briefing.vaultPath != null &&
+                    briefing.vaultPath!.isNotEmpty)
+                  Chip(
+                    avatar: const ExcludeSemantics(
+                      child: Icon(Icons.description_outlined, size: 16),
+                    ),
+                    label: Text(briefing.vaultPath!),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

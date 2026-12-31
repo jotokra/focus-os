@@ -44,6 +44,7 @@ def test_settings(tmp_path: Path, tmp_vault: Path) -> Settings:
         vault_path=tmp_vault,
         static_dir=tmp_path / "no_static",
         llm_provider="heuristic",
+        scheduler_enabled=False,
     )
 
 

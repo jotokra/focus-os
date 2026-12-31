@@ -1,6 +1,11 @@
 {
   "resources": [
     {
+      "description": "JSON snapshot of the latest saved Morning Briefing or Evening Did-Do recap.",
+      "name": "resource_latest_briefing",
+      "uri": "focus://briefing/latest"
+    },
+    {
       "description": "JSON snapshot of Today's completed-only Done List.",
       "name": "resource_done_today",
       "uri": "focus://done/today"
@@ -96,6 +101,15 @@
       }
     },
     {
+      "description": "Return recurring subscription findings, verified monthly bleed, and uncertain count.",
+      "name": "get_adhd_tax_report",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
       "description": "Return the completed-only Done List for a date (never includes open to-dos).",
       "name": "get_done_list",
       "parameters": {
@@ -144,6 +158,40 @@
         "additionalProperties": false,
         "properties": {
           "kind": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "description": "List all scheduled autonomous rituals and their last/next run state.",
+      "name": "list_ritual_schedules",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "description": "List recent ritual workflow run logs with optional status filter.",
+      "name": "list_workflow_runs",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 20,
+            "type": "integer"
+          },
+          "status": {
             "anyOf": [
               {
                 "type": "string"
@@ -283,6 +331,64 @@
       }
     },
     {
+      "description": "Queue at most one pending A4 cancellation email draft (highest monthly bleed first).",
+      "name": "queue_next_cancellation_draft",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "description": "Retry a previous ritual workflow run with an incremented attempt count.",
+      "name": "retry_workflow_run",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "run_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Run one of Focus OS's built-in rituals and record the workflow run.",
+      "name": "run_ritual",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "workflow_name": {
+            "enum": [
+              "morning_briefing",
+              "evening_done_list",
+              "adhd_tax_audit"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow_name"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "description": "Control Pomodoro / Body Double focus sessions.",
       "name": "start_or_checkin_focus",
       "parameters": {
@@ -398,6 +504,41 @@
       }
     },
     {
+      "description": "Push inbox/sent email metadata into Focus OS cache with promise auto-detection.",
+      "name": "sync_email_messages",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "messages": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "replace_folder": {
+            "anyOf": [
+              {
+                "enum": [
+                  "inbox",
+                  "sent"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "messages"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "description": "Run a built-in Focus OS workflow (reindex_vault, sync_calendar_ics) or n8n webhook.",
       "name": "trigger_workflow",
       "parameters": {
@@ -408,6 +549,55 @@
               {
                 "additionalProperties": true,
                 "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "workflow_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "workflow_name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "description": "Update a ritual's enabled flag, 5-field cron expression, or catch-up window.",
+      "name": "update_ritual_schedule",
+      "parameters": {
+        "additionalProperties": false,
+        "properties": {
+          "catchup_window_minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "cron_expr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
               },
               {
                 "type": "null"

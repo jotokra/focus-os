@@ -23,12 +23,21 @@ EXPECTED_MCP_TOOLS = {
     "capture_brain_dump",
     "sync_calendar_events",
     "trigger_workflow",
+    "run_ritual",
+    "list_ritual_schedules",
+    "update_ritual_schedule",
+    "list_workflow_runs",
+    "retry_workflow_run",
+    "sync_email_messages",
+    "get_adhd_tax_report",
+    "queue_next_cancellation_draft",
 }
 
 EXPECTED_MCP_RESOURCES = {
     "focus://today",
     "focus://done/today",
     "focus://vault/recent",
+    "focus://briefing/latest",
 }
 
 EXPECTED_API_PATHS = {
@@ -54,6 +63,19 @@ EXPECTED_API_PATHS = {
     "/api/v1/calendar/sync",
     "/api/v1/calendar/sync-ics",
     "/api/v1/workflows/trigger",
+    "/api/v1/rituals/schedules",
+    "/api/v1/rituals/schedules/{workflow_name}",
+    "/api/v1/rituals/run/{workflow_name}",
+    "/api/v1/rituals/runs",
+    "/api/v1/rituals/runs/{run_id}/retry",
+    "/api/v1/rituals/briefings/latest",
+    "/api/v1/rituals/briefings",
+    "/api/v1/rituals/adhd-tax",
+    "/api/v1/rituals/adhd-tax/queue-next",
+    "/api/v1/rituals/adhd-tax/{finding_id}/keep",
+    "/api/v1/rituals/test-notify",
+    "/api/v1/emails",
+    "/api/v1/emails/sync",
 }
 
 

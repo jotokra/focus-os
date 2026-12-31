@@ -12,7 +12,8 @@
 | `p1-05` | 1 (V1) | Track C | `done` | Flutter Visual Today Dashboard (timeline, Top 3, Quick Win, timer, Done List) |
 | `p1-06` | 1 (V1) | Track C | `done` | Flutter Brain Dump (voice/text) & Vault Hybrid Search UI |
 | `p1-07` | 1 (V1) | Track D | `done` | Flutter Web bundle, reverse proxy & daemon templates, live smoke verification |
-| `p2-01`..`p2-04` | 2 (V2) | n8n | `backlog` | `n8n` daily rituals (8 AM briefing, 8 PM Done List, subscription audit, Push) |
+| `p2-01` | 2 (V2) | Backend | `done` | Built-in agentic `RitualScheduler` (catch-up + retry), Morning Briefing, Did-Do Recap, ADHD Tax one-at-a-time `A4` drafter, ntfy/Telegram push, 8 MCP tools |
+| `p2-02` | 2 (V2) | Frontend | `done` | Flutter Morning Briefing banner, Rituals control center, ADHD Tax one-at-a-time UI + WCAG AA tests |
 | `p3-01`..`p3-04` | 3 (V3) | Intake | `backlog` | Photo Drop-Zone (`Inbox-Documents`) -> B&W OCR PDF -> cloud drive + Scary Letter card |
 | `p4-01`..`p4-04` | 4 (V4) | Intake | `backlog` | Photo Drop-Zone (`Inbox-eBay`) -> deterministic polish -> AI draft -> A4 1-tap publish |
 | `p5-01`..`p5-02` | 5 (V5) | Native | `backlog` | Native Flutter multi-platform packaging (macOS, Windows, Linux, Android, iOS) |

@@ -140,10 +140,86 @@ CREATE TABLE IF NOT EXISTS workflow_runs (
     status TEXT NOT NULL DEFAULT 'queued',
     params_json TEXT NOT NULL DEFAULT '{}',
     result_json TEXT NOT NULL DEFAULT '{}',
+    error_detail TEXT NOT NULL DEFAULT '',
+    recovery_hint TEXT NOT NULL DEFAULT '',
+    attempt_count INTEGER NOT NULL DEFAULT 1,
     started_at TEXT NOT NULL,
     finished_at TEXT
 );
+
+CREATE INDEX IF NOT EXISTS idx_workflow_runs_name ON workflow_runs(workflow_name, started_at);
+
+CREATE TABLE IF NOT EXISTS ritual_schedules (
+    workflow_name TEXT PRIMARY KEY,
+    display_name TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    enabled INTEGER NOT NULL DEFAULT 1,
+    cron_expr TEXT NOT NULL,
+    catchup_window_minutes INTEGER NOT NULL DEFAULT 180,
+    last_slot_key TEXT,
+    last_run_id TEXT,
+    last_run_at TEXT,
+    last_status TEXT,
+    last_error TEXT NOT NULL DEFAULT '',
+    next_run_at TEXT,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS briefings (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    date TEXT NOT NULL,
+    headline TEXT NOT NULL,
+    markdown TEXT NOT NULL,
+    payload_json TEXT NOT NULL DEFAULT '{}',
+    vault_path TEXT,
+    degraded_notes_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_briefings_kind_date ON briefings(kind, date, created_at);
+
+CREATE TABLE IF NOT EXISTS email_cache (
+    id TEXT PRIMARY KEY,
+    folder TEXT NOT NULL DEFAULT 'inbox',
+    sender TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    snippet TEXT NOT NULL DEFAULT '',
+    received_at TEXT NOT NULL,
+    is_unread INTEGER NOT NULL DEFAULT 0,
+    has_promise INTEGER NOT NULL DEFAULT 0,
+    promise_text TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_email_cache_folder_date ON email_cache(folder, received_at);
+
+CREATE TABLE IF NOT EXISTS subscription_findings (
+    id TEXT PRIMARY KEY,
+    vendor TEXT NOT NULL,
+    amount REAL,
+    currency TEXT NOT NULL DEFAULT 'EUR',
+    cadence TEXT NOT NULL DEFAULT 'monthly',
+    monthly_estimate REAL,
+    confidence TEXT NOT NULL DEFAULT 'verified',
+    evidence_email_id TEXT,
+    evidence_subject TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'detected',
+    approval_id TEXT REFERENCES approval_items(id) ON DELETE SET NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_subscription_status
+    ON subscription_findings(status, monthly_estimate);
 """
+
+
+def _ensure_column(conn: sqlite3.Connection, table: str, column: str, ddl: str) -> None:
+    """Idempotently add a column to an existing SQLite table (supports V1->V2 upgrades)."""
+    cols = {str(r["name"]) for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    if column not in cols:
+        conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
 
 
 class Database:
@@ -157,8 +233,11 @@ class Database:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         with self.connect() as conn:
             conn.executescript(SCHEMA_SQL)
+            _ensure_column(conn, "workflow_runs", "error_detail", "TEXT NOT NULL DEFAULT ''")
+            _ensure_column(conn, "workflow_runs", "recovery_hint", "TEXT NOT NULL DEFAULT ''")
+            _ensure_column(conn, "workflow_runs", "attempt_count", "INTEGER NOT NULL DEFAULT 1")
             conn.execute(
-                "INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('schema_version', '1')"
+                "INSERT OR REPLACE INTO schema_meta (key, value) VALUES ('schema_version', '2')"
             )
 
     @contextmanager

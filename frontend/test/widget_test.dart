@@ -215,11 +215,109 @@ void main() {
       expect(find.byType(NavigationRail), findsNothing);
       expect(tester.takeException(), isNull);
 
-      for (final tab in const ['Dump', 'Vault', 'Approvals', 'Today']) {
+      for (final tab in const ['Dump', 'Vault', 'Rituals', 'Approvals', 'Today']) {
         await tester.tap(find.text(tab).last);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       }
+    },
+  );
+
+  testWidgets(
+    'Today screen displays collapsible Morning Briefing banner with degraded note and refresh',
+    (tester) async {
+      final repo = FakeFocusRepository();
+      await pumpFocusApp(tester, repository: repo);
+
+      // Collapsed headline is visible without cluttering Quick Win
+      expect(find.text('Morning Briefing'), findsOneWidget);
+      expect(
+        find.text('2 meetings today · Top 3 ready · 1 quick win queued'),
+        findsOneWidget,
+      );
+      expect(find.text('Email cache stale (>24h)'), findsNothing);
+
+      // Expand to inspect markdown bullets and degraded note
+      await tester.tap(find.byTooltip('Expand morning briefing'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Email cache stale (>24h)'), findsOneWidget);
+      expect(find.textContaining('Open Promise'), findsOneWidget);
+
+      // Refresh Briefing updates headline
+      await tester.tap(find.text('Refresh Briefing'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Refreshed: 2 meetings · Top 3 clear · ready to start'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Rituals tab supports toggle, Run Now, Retry, ADHD Tax queue/keep, and Test Push',
+    (tester) async {
+      final repo = FakeFocusRepository();
+      await pumpFocusApp(
+        tester,
+        repository: repo,
+        initialLocation: '/rituals',
+      );
+
+      expect(find.text('Agentic Rituals'), findsOneWidget);
+      expect(find.text('Morning Briefing'), findsOneWidget);
+      expect(find.text('Evening Did-Do List'), findsOneWidget);
+      expect(find.text('ADHD Tax Subscription Audit'), findsOneWidget);
+
+      // Toggle Morning Briefing switch off
+      await tester.tap(find.byType(Switch).first);
+      await tester.pumpAndSettle();
+      expect(find.text('Paused Morning Briefing.'), findsOneWidget);
+
+      // Retry degraded Evening Did-Do List run
+      expect(
+        find.text('Sync recent emails or tap Retry to rebuild the digest.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Retry succeeded for evening_done_list.'),
+        findsOneWidget,
+      );
+
+      // Run Morning Briefing now
+      await tester.tap(find.text('Run Now').first);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Morning Briefing completed cleanly.'),
+        findsOneWidget,
+      );
+
+      // Draft Next Cancellation -> A4 queues CloudStream Plus
+      await tester.scrollUntilVisible(
+        find.text('Draft Next Cancellation → A4'),
+        300,
+      );
+      await tester.tap(find.text('Draft Next Cancellation → A4'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Queued "Cancel CloudStream Plus" in A4 Approvals'),
+        findsOneWidget,
+      );
+      expect(find.text('Queued in A4'), findsOneWidget);
+
+      // Keep remaining uncertain subscription
+      await tester.scrollUntilVisible(find.text('Keep'), 300);
+      await tester.tap(find.text('Keep'));
+      await tester.pumpAndSettle();
+      expect(find.text('Marked Trial Magazine Club as kept.'), findsOneWidget);
+
+      // Send Test Push
+      await tester.scrollUntilVisible(find.text('Send Test Push'), 300);
+      await tester.tap(find.text('Send Test Push'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delivered via: ntfy'), findsOneWidget);
     },
   );
 

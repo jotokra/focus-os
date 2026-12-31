@@ -19,7 +19,7 @@ Binding agentic engineering contract for the **Focus OS** repository.
 
 - **Backend & MCP:** Python 3.12+ via `uv`, `FastAPI`, `FastMCP`, `Pydantic v2`, `SQLite` (WAL + FTS5), `uvicorn`, `httpx`, `pyyaml`.
 - **Frontend:** Dart + Flutter (`go_router`, `http`, feature-first MVVM architecture: `data/` + `ui/core/` + `ui/features/`).
-- **Scheduler (Phase 2+):** Optional `n8n` webhook workflows (`ops/n8n/`).
+- **Scheduler (Phase 2):** Built-in in-process `RitualScheduler` (`services/scheduler.py`) with 5-field cron, missed-run catch-up, idempotent slot keys, and MCP error recovery — plus optional `n8n` webhook triggers (`ops/n8n/`).
 
 ## Engineering Conventions
 
